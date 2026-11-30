@@ -1,5 +1,5 @@
 -- Automatisch erzeugt — NICHT von Hand editieren.
--- Quelle: Weboberfläche (Loot-Council-Prioritäten), Stand: 26.11.2026 18:30
+-- Quelle: Weboberfläche (Loot-Council-Prioritäten), Stand: 30.11.2026 18:31
 
 local _, ns = ...
 
@@ -45,30 +45,33 @@ ns.LEISTUNG = {
 -- movement:  von Hand auf der Seite gepflegt, dort als Abzug in Prozent
 --            (hoechstens 20 %, also Faktor bis 0.80).
 ns.LEISTUNG_AVG_ABZUG = 0.150
-ns.LEISTUNG_KADERSCHNITT = 47.5
+ns.LEISTUNG_KADERSCHNITT = 58.8
 ns.LEISTUNG_SPIELER = {
-    ["auriga"] = { average = 0.92, firstkill = 0.89, movement = 0.91 },   -- Auriga · Ersatz aus Kader-Median: Average, Erst-Kill, Movement
-    ["balren"] = { average = 0.92, avgMedian = 47.5, avgKills = 12, firstkill = 0.93, fkPlatz = 7, fkVon = 18, fkAnteil = 87.2, fkKaempfe = 6, fkMenge = 207919, movement = 0.94 },   -- Balren · Average 47,5 % (12 Kills) · Erst-Kill Platz 7/18 · Movement -6,0 %
-    ["blitzfaust"] = { average = 0.90, avgMedian = 33.0, avgKills = 11, firstkill = 0.86, fkPlatz = 13, fkVon = 18, fkAnteil = 78.1, fkKaempfe = 3, fkMenge = 196202, movement = 0.88 },   -- Blitzfaust · Average 33,0 % (11 Kills) · Erst-Kill Platz 13/18 · Movement -12,0 %
-    ["cep"] = { average = 0.96, avgMedian = 73.0, avgKills = 6, firstkill = 0.95, fkPlatz = 5, fkVon = 18, fkAnteil = 92.6, fkKaempfe = 5, fkMenge = 225031, movement = 0.90 },   -- Cep · Average 73,0 % (6 Kills) · Erst-Kill Platz 5/18 · Movement -10,0 %
-    ["cheliia"] = { average = 0.90, avgMedian = 31.5, avgKills = 12, firstkill = 0.92, fkPlatz = 8, fkVon = 18, fkAnteil = 84.8, fkKaempfe = 5, fkMenge = 205959, movement = 0.90 },   -- Cheliia · Average 31,5 % (12 Kills) · Erst-Kill Platz 8/18 · Movement -10,0 %
-    ["dranash"] = { average = 0.93, firstkill = 0.84, fkPlatz = 15, fkVon = 18, movement = 0.92 },   -- Dránash · Average 50,0 % von Hand · Erst-Kill Platz 15/18 von Hand · Movement -8,0 %
-    ["exorzist"] = { average = 0.94, avgMedian = 57.0, avgKills = 10, firstkill = 0.89, fkPlatz = 10, fkVon = 18, fkAnteil = 75.1, fkKaempfe = 6, fkMenge = 359051, movement = 0.91 },   -- Exorzist · Average 57,0 % (10 Kills) · Erst-Kill Platz 10/18 von Hand · Movement -9,0 %
-    ["garshu"] = { average = 0.92, avgMedian = 48.0, avgKills = 12, firstkill = 0.88, fkPlatz = 11, fkVon = 18, fkAnteil = 79.1, fkKaempfe = 6, fkMenge = 194915, movement = 0.90 },   -- Garshû · Average 48,0 % (12 Kills) · Erst-Kill Platz 11/18 · Movement -10,0 %
-    ["gweni"] = { average = 0.85, avgMedian = 3.0, avgKills = 4, firstkill = 0.94, fkPlatz = 6, fkVon = 18, fkAnteil = 88.7, fkKaempfe = 4, fkMenge = 199003, movement = 0.96 },   -- Gwêni · Average 3,0 % (4 Kills) · Erst-Kill Platz 6/18 · Movement -4,0 %
-    ["hyperhardw"] = { average = 0.94, avgMedian = 59.5, avgKills = 12, firstkill = 0.91, fkPlatz = 9, fkVon = 18, fkAnteil = 82.0, fkKaempfe = 5, fkMenge = 227563, movement = 0.91 },   -- Hyperhardw · Average 59,5 % (12 Kills) · Erst-Kill Platz 9/18 · Movement -9,0 %
-    ["indydrakes"] = { average = 0.91, avgMedian = 36.5, avgKills = 12, firstkill = 0.82, fkPlatz = 16, fkVon = 18, fkAnteil = 76.2, fkKaempfe = 5, fkMenge = 194172, movement = 0.98 },   -- Indydrakes · Average 36,5 % (12 Kills) · Erst-Kill Platz 16/18 · Movement -2,0 %
-    ["iowol"] = { average = 0.87, avgMedian = 11.0, avgKills = 1, firstkill = 0.87, fkPlatz = 12, fkVon = 18, fkAnteil = 78.5, fkKaempfe = 1, fkMenge = 255311, movement = 0.90 },   -- Iòwól · Average 11,0 % (1 Kills) · Erst-Kill Platz 12/18 · Movement -10,0 %
-    ["itchytoes"] = { average = 0.92, firstkill = 0.89, movement = 0.91 },   -- Itchytoes · Ersatz aus Kader-Median: Average, Erst-Kill, Movement
-    ["neyzdk"] = { movement = 0.88, average = 0.92, firstkill = 0.89 },   -- Neyzdk · Movement -12,0 % · Ersatz aus Kader-Median: Average, Erst-Kill
-    ["notam"] = { average = 0.91, avgMedian = 39.0, avgKills = 7, firstkill = 0.89, fkPlatz = 10, fkVon = 18, fkAnteil = 79.1, fkKaempfe = 6, fkMenge = 188823, movement = 0.87 },   -- Notam · Average 39,0 % (7 Kills) · Erst-Kill Platz 10/18 · Movement -13,0 %
-    ["shywen"] = { average = 0.90, avgMedian = 31.0, avgKills = 1, firstkill = 0.96, fkPlatz = 4, fkVon = 18, fkAnteil = 93.0, fkKaempfe = 1, fkMenge = 302523, movement = 0.95 },   -- Shywen · Average 31,0 % (1 Kills) · Erst-Kill Platz 4/18 · Movement -5,0 %
-    ["sikkz"] = { average = 0.98, avgMedian = 89.0, avgKills = 12, firstkill = 0.98, fkPlatz = 3, fkVon = 18, fkAnteil = 93.3, fkKaempfe = 6, fkMenge = 230781, movement = 0.94 },   -- Sikkz · Average 89,0 % (12 Kills) · Erst-Kill Platz 3/18 · Movement -6,0 %
-    ["silanhunt"] = { average = 0.94, avgMedian = 58.0, avgKills = 11, firstkill = 0.84, fkPlatz = 15, fkVon = 18, fkAnteil = 77.0, fkKaempfe = 6, fkMenge = 207486, movement = 0.96 },   -- Silanhunt · Average 58,0 % (11 Kills) · Erst-Kill Platz 15/18 · Movement -4,0 %
-    ["snoow"] = { average = 0.96, firstkill = 0.89, fkPlatz = 10, fkVon = 18 },   -- Snoow · Average 75,0 % von Hand · Erst-Kill Platz 10/18 von Hand
-    ["thunderdebbo"] = { average = 0.92, avgMedian = 46.0, avgKills = 12, firstkill = 0.82, fkPlatz = 16, fkVon = 18, fkAnteil = 56.7, fkKaempfe = 6, fkMenge = 263861, movement = 0.91 },   -- Thunderdebbo · Average 46,0 % (12 Kills) · Erst-Kill Platz 16/18 von Hand · Movement -9,0 %
-    ["tobii"] = { average = 1.00, avgMedian = 99.0, avgKills = 12, firstkill = 1.00, fkPlatz = 1, fkVon = 18, fkAnteil = 100.0, fkKaempfe = 6, fkMenge = 476461, movement = 0.98 },   -- Tobii · Average 99,0 % (12 Kills) · Erst-Kill Platz 1/18 von Hand · Movement -2,0 %
-    ["twosocks"] = { firstkill = 0.99, fkPlatz = 2, fkVon = 18, fkAnteil = 94.0, fkKaempfe = 2, fkMenge = 216162, average = 0.87, movement = 0.90 },   -- Twosocks · Erst-Kill Platz 2/18 · uebernommen aus Nebenkey: Average, Movement
-    ["vilarie"] = { average = 0.95, avgMedian = 68.0, avgKills = 3, firstkill = 0.85, fkPlatz = 14, fkVon = 18, fkAnteil = 77.4, fkKaempfe = 2, fkMenge = 228017, movement = 0.87 },   -- Vilarie · Average 68,0 % (3 Kills) · Erst-Kill Platz 14/18 · Movement -13,0 %
-    ["ßot"] = { average = 0.92, firstkill = 0.89, movement = 0.91 },   -- ßot · Ersatz aus Kader-Median: Average, Erst-Kill, Movement
+    ["amacia"] = { average = 0.94, firstkill = 0.91, movement = 0.91 },   -- Amacia · Ersatz aus Kader-Median: Average, Erst-Kill, Movement
+    ["auriga"] = { average = 0.94, avgMedian = 60.0, avgKills = 2, firstkill = 0.82, fkPlatz = 19, fkVon = 21, fkAnteil = 70.7, fkKaempfe = 1, fkMenge = 259417, movement = 0.91 },   -- Auriga · Average 60,0 % (2 Kills) · Erst-Kill Platz 19/21 · Ersatz aus Kader-Median: Movement
+    ["balren"] = { average = 0.93, avgMedian = 51.0, avgKills = 10, firstkill = 0.95, fkPlatz = 6, fkVon = 21, fkAnteil = 87.2, fkKaempfe = 6, fkMenge = 207919, movement = 0.94 },   -- Balren · Average 51,0 % (10 Kills) · Erst-Kill Platz 6/21 · Movement -6,0 %
+    ["blitzfaust"] = { average = 0.91, avgMedian = 38.0, avgKills = 9, firstkill = 0.89, fkPlatz = 12, fkVon = 21, fkAnteil = 78.1, fkKaempfe = 3, fkMenge = 196202, movement = 0.88 },   -- Blitzfaust · Average 38,0 % (9 Kills) · Erst-Kill Platz 12/21 · Movement -12,0 %
+    ["cep"] = { average = 0.99, avgMedian = 92.0, avgKills = 6, firstkill = 0.97, fkPlatz = 4, fkVon = 21, fkAnteil = 91.0, fkKaempfe = 6, fkMenge = 245196, movement = 0.90 },   -- Cep · Average 92,0 % (6 Kills) · Erst-Kill Platz 4/21 · Movement -10,0 %
+    ["cheliia"] = { average = 0.92, avgMedian = 47.5, avgKills = 12, firstkill = 0.93, fkPlatz = 8, fkVon = 21, fkAnteil = 84.7, fkKaempfe = 6, fkMenge = 230979, movement = 0.90 },   -- Cheliia · Average 47,5 % (12 Kills) · Erst-Kill Platz 8/21 · Movement -10,0 %
+    ["crashi"] = { average = 0.94, firstkill = 0.91, movement = 0.91 },   -- Crashì · Ersatz aus Kader-Median: Average, Erst-Kill, Movement
+    ["dranash"] = { average = 0.93, firstkill = 0.86, fkPlatz = 15, fkVon = 21, movement = 0.92 },   -- Dránash · Average 50,0 % von Hand · Erst-Kill Platz 15/21 von Hand · Movement -8,0 %
+    ["exorzist"] = { average = 0.94, avgMedian = 58.0, avgKills = 10, firstkill = 0.91, fkPlatz = 10, fkVon = 21, fkAnteil = 75.1, fkKaempfe = 7, fkMenge = 378065, movement = 0.91 },   -- Exorzist · Average 58,0 % (10 Kills) · Erst-Kill Platz 10/21 von Hand · Movement -9,0 %
+    ["garshu"] = { average = 0.93, avgMedian = 53.0, avgKills = 12, firstkill = 0.88, fkPlatz = 13, fkVon = 21, fkAnteil = 76.7, fkKaempfe = 7, fkMenge = 198094, movement = 0.90 },   -- Garshû · Average 53,0 % (12 Kills) · Erst-Kill Platz 13/21 · Movement -10,0 %
+    ["gweni"] = { average = 0.87, avgMedian = 16.0, avgKills = 2, firstkill = 0.96, fkPlatz = 5, fkVon = 21, fkAnteil = 88.7, fkKaempfe = 4, fkMenge = 199003, movement = 0.96 },   -- Gwêni · Average 16,0 % (2 Kills) · Erst-Kill Platz 5/21 · Movement -4,0 %
+    ["hyperhardw"] = { average = 0.94, avgMedian = 59.5, avgKills = 12, firstkill = 0.91, fkPlatz = 10, fkVon = 21, fkAnteil = 80.1, fkKaempfe = 6, fkMenge = 231237, movement = 0.91 },   -- Hyperhardw · Average 59,5 % (12 Kills) · Erst-Kill Platz 10/21 · Movement -9,0 %
+    ["indydrakes"] = { average = 0.91, avgMedian = 42.5, avgKills = 12, firstkill = 0.86, fkPlatz = 15, fkVon = 21, fkAnteil = 76.3, fkKaempfe = 6, fkMenge = 218819, movement = 0.98 },   -- Indydrakes · Average 42,5 % (12 Kills) · Erst-Kill Platz 15/21 · Movement -2,0 %
+    ["iowol"] = { average = 0.99, avgMedian = 94.0, avgKills = 3, firstkill = 0.94, fkPlatz = 7, fkVon = 21, fkAnteil = 85.0, fkKaempfe = 2, fkMenge = 295639, movement = 0.90 },   -- Iòwól · Average 94,0 % (3 Kills) · Erst-Kill Platz 7/21 · Movement -10,0 %
+    ["itchytoes"] = { average = 0.90, avgMedian = 31.0, avgKills = 2, firstkill = 0.81, fkPlatz = 20, fkVon = 21, fkAnteil = 66.1, fkKaempfe = 1, fkMenge = 423274, movement = 0.91 },   -- Itchytoes · Average 31,0 % (2 Kills) · Erst-Kill Platz 20/21 · Ersatz aus Kader-Median: Movement
+    ["neyzdk"] = { average = 0.95, avgMedian = 65.0, avgKills = 2, firstkill = 0.84, fkPlatz = 17, fkVon = 21, fkAnteil = 75.9, fkKaempfe = 1, fkMenge = 278607, movement = 0.88 },   -- Neyzdk · Average 65,0 % (2 Kills) · Erst-Kill Platz 17/21 · Movement -12,0 %
+    ["notam"] = { average = 0.93, avgMedian = 55.0, avgKills = 9, firstkill = 0.87, fkPlatz = 14, fkVon = 21, fkAnteil = 76.4, fkKaempfe = 7, fkMenge = 199993, movement = 0.87 },   -- Notam · Average 55,0 % (9 Kills) · Erst-Kill Platz 14/21 · Movement -13,0 %
+    ["shywen"] = { average = 0.96, avgMedian = 73.0, avgKills = 3, firstkill = 0.92, fkPlatz = 9, fkVon = 21, fkAnteil = 83.1, fkKaempfe = 2, fkMenge = 285781, movement = 0.95 },   -- Shywen · Average 73,0 % (3 Kills) · Erst-Kill Platz 9/21 · Movement -5,0 %
+    ["sikkz"] = { average = 0.98, avgMedian = 85.0, avgKills = 12, firstkill = 0.98, fkPlatz = 3, fkVon = 21, fkAnteil = 93.0, fkKaempfe = 7, fkMenge = 243002, movement = 0.94 },   -- Sikkz · Average 85,0 % (12 Kills) · Erst-Kill Platz 3/21 · Movement -6,0 %
+    ["silanhunt"] = { average = 0.95, avgMedian = 64.0, avgKills = 11, firstkill = 0.85, fkPlatz = 16, fkVon = 21, fkAnteil = 76.2, fkKaempfe = 7, fkMenge = 221368, movement = 0.96 },   -- Silanhunt · Average 64,0 % (11 Kills) · Erst-Kill Platz 16/21 · Movement -4,0 %
+    ["snoow"] = { average = 0.96, firstkill = 0.91, fkPlatz = 10, fkVon = 21 },   -- Snoow · Average 75,0 % von Hand · Erst-Kill Platz 10/21 von Hand
+    ["sylnaria"] = { average = 0.94, firstkill = 0.91, movement = 0.91 },   -- Sylnaria · Ersatz aus Kader-Median: Average, Erst-Kill, Movement
+    ["thunderdebbo"] = { average = 0.91, avgMedian = 41.0, avgKills = 12, firstkill = 0.85, fkPlatz = 16, fkVon = 21, fkAnteil = 58.0, fkKaempfe = 7, fkMenge = 255859, movement = 0.91 },   -- Thunderdebbo · Average 41,0 % (12 Kills) · Erst-Kill Platz 16/21 von Hand · Movement -9,0 %
+    ["tobii"] = { average = 1.00, avgMedian = 99.0, avgKills = 12, firstkill = 1.00, fkPlatz = 1, fkVon = 21, fkAnteil = 100.0, fkKaempfe = 7, fkMenge = 484327, movement = 0.98 },   -- Tobii · Average 99,0 % (12 Kills) · Erst-Kill Platz 1/21 von Hand · Movement -2,0 %
+    ["twosocks"] = { firstkill = 0.99, fkPlatz = 2, fkVon = 21, fkAnteil = 94.0, fkKaempfe = 2, fkMenge = 216162, average = 0.99, movement = 0.90 },   -- Twosocks · Erst-Kill Platz 2/21 · uebernommen aus Nebenkey: Average, Movement
+    ["vilarie"] = { average = 0.96, avgMedian = 75.0, avgKills = 5, firstkill = 0.90, fkPlatz = 11, fkVon = 21, fkAnteil = 79.9, fkKaempfe = 3, fkMenge = 260777, movement = 0.87 },   -- Vilarie · Average 75,0 % (5 Kills) · Erst-Kill Platz 11/21 · Movement -13,0 %
+    ["ßot"] = { average = 0.94, firstkill = 0.91, movement = 0.91 },   -- ßot · Ersatz aus Kader-Median: Average, Erst-Kill, Movement
 }
