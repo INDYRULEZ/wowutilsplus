@@ -1,6 +1,6 @@
 -- Automatisch erzeugt — NICHT von Hand editieren.
 -- Quelle: Weboberfläche (Loot-Council-Prioritäten)
--- Stand: 03.12.2026 18:30
+-- Stand: 07.12.2026 18:30
 --
 -- Schluessel = normalisierter Name (Kleinschreibung, ohne Akzente), damit
 -- 'Dranash' aus der Liste auch den Char 'dránash' trifft.
@@ -16,8 +16,6 @@ ns.PRIO = {
     ["dranash"] = 3,   -- Dránash
     ["exorzist"] = 2,   -- Exorzist
     ["garshu"] = 2,   -- Garshû
-    ["gweni"] = 6,   -- Gwêni
-    ["hyperhardw"] = 4,   -- Hyperhardw
     ["indydrakes"] = 2,   -- Indydrakes
     ["iowol"] = 4,   -- Iòwól
     ["itchytoes"] = 3,   -- Itchytoes
@@ -25,7 +23,6 @@ ns.PRIO = {
     ["neyzdk"] = 4,   -- Neyzdk
     ["notam"] = 2,   -- Notam
     ["notamused"] = 2,   -- notamused (Nebenchar von Notam)
-    ["pasiphae"] = 4,   -- pasiphae (Nebenchar von Hyperhardw)
     ["shywen"] = 5,   -- Shywen
     ["sikkz"] = 1,   -- Sikkz
     ["silanhunt"] = 2,   -- Silanhunt
@@ -39,6 +36,6 @@ ns.PRIO = {
     ["vilarie"] = 3,   -- Vilarie
 }
 
-ns.PRIO_ANZAHL = 29
+ns.PRIO_ANZAHL = 26
 
-ns.PRIO_STAND = "03.12.2026 18:30"
+ns.PRIO_STAND = "07.12.2026 18:30"
