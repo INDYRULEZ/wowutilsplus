@@ -1,7 +1,7 @@
-## Interface: 120100
+## Interface: 120107
 ## Title: WoWUtils Plus
 ## Notes: Zusatz-Auswertung fuer WowUtils — gewichtete Gewinn-Spalte im Loot-Council
-## Version: 0.6.2.84
+## Version: 0.6.2.85
 ## OptionalDeps: wowutils, wowutils_data, RCLootCouncil
 ## Category: wowutils
 ## SavedVariables: WowUtilsPlusDB
