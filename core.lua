@@ -210,17 +210,13 @@ ns.UMLAUT = {
     ["ç"] = "c", ["ñ"] = "n", ["ß"] = "ss",
 }
 
---- Faktor aus der Prioritaet: 1 -> 1.0, 5 -> 0.6, dazwischen 10-%-Schritte.
---- @param prio number 1-5
---- @return number
+--- Faktor aus der Prioritaet — seit 28.12.2026 OHNE Wirkung (Jonas): die Prioritaet wird
+--- nur noch gepflegt und im Loot-Fenster als eigene Spalte angezeigt. Sie zaehlt nicht in
+--- die Gewichtung (auch Platz 10 nicht).
+--- @param prio number? 1-10
+--- @return number immer 1.00
 function ns.PrioFaktor(prio)
-    if not prio then return 1.0 end
-    -- 🔴 Platz 10 = voller Abzug (-100 %, Faktor 0.00) — Jonas, 15.10.2026. Die Plaetze 1..9
-    -- bleiben in 10-%-Schritten wie bisher (1 = kein Abzug, 9 = -80 %), damit sich an den
-    -- bestehenden Werten nichts aendert. Alles ueber 10 zaehlt wie 10.
-    if prio >= 10 then return 0.0 end
-    if prio < 1 then return 1.0 end        -- 0 oder Unsinn: wie „keine Prioritaet"
-    return 1.0 - (prio - 1) * 0.1
+    return 1.0
 end
 
 --- Prioritaet eines Kandidaten (normalisierter Name), nil wenn nicht auf der Liste.
@@ -272,9 +268,10 @@ function ns.Gewichten(wert, role, kandidat, wunschPrio)
         if w.reason then info.gruende[#info.gruende + 1] = w.reason end
     end
     local prio = ns.PrioVon(kandidat)
-    if prio and prio > 1 then
+    if prio then
+        -- Nur fuer die Anzeige (Spalte „Prioritaet", Diagnose) — der Faktor bleibt 1.00.
         info.prio = prio
-        info.prioFaktor = ns.PrioFaktor(prio)
+        info.prioFaktor = 1.0
     end
     if wunschPrio then
         -- Auch bei Faktor 1.00 merken (z. B. Best in Slot), damit der Tooltip zeigt,
@@ -391,11 +388,11 @@ local function gewichte()
     print(gelb("Prioritaetsliste"))
     print(("  %d Charaktere zugeordnet%s"):format(ns.PRIO_ANZAHL or 0,
         ns.PRIO_STAND and (" — Stand " .. ns.PRIO_STAND) or ""))
-    print(grau("  1 = kein Abzug, 2 = -10 %, 3 = -20 %, 4 = -30 %, 5 = -40 %"))
+    print(grau("  wird nur angezeigt (eigene Spalte im Loot-Fenster), ohne Wirkung auf die Gewichtung"))
     local eigen = UnitName("player")
     local prio = ns.PrioVon(eigen)
     print(("  Du (%s): %s"):format(tostring(eigen),
-        prio and gruen(("Prio %d → %s"):format(prio, ns.Faktor(ns.PrioFaktor(prio)))) or rot("nicht auf der Liste")))
+        prio and gruen(("Prio %d"):format(prio)) or rot("nicht auf der Liste")))
 end
 
 --- Die eigene Wunschliste mit rohen und gewichteten Gewinnen ausgeben.
@@ -461,9 +458,6 @@ local function test()
             local teile = {}
             if v.roleFaktor and v.roleFaktor ~= 1.0 then
                 teile[#teile + 1] = ("%s %s"):format(ns.RollenName(v.role), ns.Faktor(v.roleFaktor))
-            end
-            if v.prio then
-                teile[#teile + 1] = ("Prio %d %s"):format(v.prio, ns.Faktor(v.prioFaktor))
             end
             text = text .. "  " .. grau("→") .. " " .. gelb(gew) ..
                    "  " .. grau(("(%s)"):format(table.concat(teile, " + ")))

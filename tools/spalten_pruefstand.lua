@@ -136,13 +136,15 @@ local function sortnext(vw, colName)
     end
 end
 
-local BASIS = "wowutils, wowutilsplus, wowutilsplusitems"
+local BASIS = "wowutils, wowutilsplus, wowutilsplusprio, wowutilsplusitems"
 
 print("1) Vorgabe: nur Gewichtet + Items — Crests und Set sind aus")
 do
     local w = welt({})
     w.modul:SpalteEinhaengen()
     pruefe("Spalten", BASIS .. ", wowutilsplusroll", namen(w.vw))
+    pruefe("Prio zeigt auf Gewichtet", "wowutilsplus", sortnext(w.vw, "wowutilsplusprio"))
+    pruefe("Items zeigt auf Prio", "wowutilsplusprio", sortnext(w.vw, "wowutilsplusitems"))
     pruefe("Roll zeigt auf Items", "wowutilsplusitems",
            sortnext(w.vw, "wowutilsplusroll"))
 end

@@ -15,6 +15,7 @@ local addonName, ns = ...
 
 local SPALTE = "wowutilsplus"
 local SPALTENNAME = "Gewichtet"
+local SPALTE_PRIO = "wowutilsplusprio"    -- Prioritaet des Kandidaten (nur Anzeige, zaehlt nicht)
 local SPALTE_ITEMS = "wowutilsplusitems"
 local SPALTE_CRESTS = "wowutilspluscrests"
 local SPALTE_SET = "wowutilsplusset"
@@ -356,9 +357,8 @@ local function tooltipZeigen(frame, kandidat)
     end
 
     zeile(d.roleFaktor, "Rolle: " .. ns.RollenName(d.role))
-    if d.prio then
-        zeile(d.prioFaktor, "Prio: " .. tostring(d.prio))
-    end
+    -- Prioritaet steht seit 28.12.2026 als eigene Spalte im Fenster und zaehlt NICHT in die
+    -- Gewichtung — deshalb hier keine Prio-Zeile mehr.
     if d.wunsch then
         zeile(d.wunschFaktor, "Wunschliste: "
             .. (ns.WUNSCHNAME[d.wunsch] or ("Wunsch " .. tostring(d.wunsch))))
@@ -375,11 +375,7 @@ local function tooltipZeigen(frame, kandidat)
             tostring(det.fkPlatz), tostring(det.fkVon)) or ""
         zeileAdditiv(lw.firstkill, "First kill: " .. wert)
     end
-    if lw and lw.movement and lw.movement ~= 1.0 then
-        -- Movement wird auf der Seite als Abzug in Prozent gepflegt.
-        local abzug = (1.0 - lw.movement) * 100.0
-        zeileAdditiv(lw.movement, "Movement: -" .. ns.ZahlEinfach(abzug) .. " %")
-    end
+    -- Movement/Survival ist seit 29.12.2026 ausgebaut (Werte 0) — keine Zeile mehr.
     blockSchliessen()
     -- Items + Crests: EIN Faktor, addiert (Jonas, 06.10.2026). Schreibweise der Zahlen wie in
     -- den beiden Spalten: Items "gesamt · seit Reset n", Crests "hat + frei".
@@ -462,6 +458,58 @@ local function vergleiche(self, rowa, rowb)
     local nb = self.data and self.data[rowb] and self.data[rowb].name
     local a = na and ns.cache[na] or -math.huge
     local b = nb and ns.cache[nb] or -math.huge
+    if a == b then return false end
+    return a < b
+end
+
+-- ---------------------------------------------------------------------------
+-- Spalte „Priorität": die Zahl aus der Liste (prioliste.lua) — reine Anzeige.
+-- Sie zaehlt seit 28.12.2026 NICHT in die Gewichtung (ns.PrioFaktor = 1.00).
+-- ---------------------------------------------------------------------------
+
+ns.cachePrio = {}
+
+local function prioZelle(kandidat)
+    if not kandidat then return nil end
+    return ns.PrioVon(kandidat)
+end
+
+local function tooltipPrio(frame, kandidat)
+    GameTooltip:SetOwner(frame, "ANCHOR_RIGHT")
+    local prio = prioZelle(kandidat)
+    if prio then
+        GameTooltip:AddDoubleLine("Priorität", tostring(prio), 1, 1, 1, 1, 0.85, 0.2)
+        GameTooltip:AddLine(grau("Nur Anzeige — zählt nicht in die Gewichtung."))
+    else
+        GameTooltip:AddLine(grau("Keine Priorität eingetragen."))
+    end
+    GameTooltip:Show()
+end
+
+function ns.UpdateZellePrio(rowFrame, frame, data, cols, row, realrow, column, fShow, tabelle)
+    local kandidat = data and data[realrow] and data[realrow].name
+    frame.text:SetWordWrap(false)
+    frame.text:SetNonSpaceWrap(false)
+    local prio = prioZelle(kandidat)
+    if kandidat then
+        ns.cachePrio[kandidat] = prio or -math.huge
+    end
+    if prio then
+        frame.text:SetText(tostring(prio))
+        frame.text:SetTextColor(1, 0.85, 0.2)
+    else
+        frame.text:SetText("–")
+        frame.text:SetTextColor(0.6, 0.6, 0.6)
+    end
+    frame:SetScript("OnEnter", function(self) tooltipPrio(self, kandidat) end)
+    frame:SetScript("OnLeave", function() GameTooltip:Hide() end)
+end
+
+local function vergleichePrio(self, rowa, rowb)
+    local na = self.data and self.data[rowa] and self.data[rowa].name
+    local nb = self.data and self.data[rowb] and self.data[rowb].name
+    local a = na and ns.cachePrio[na] or -math.huge
+    local b = nb and ns.cachePrio[nb] or -math.huge
     if a == b then return false end
     return a < b
 end
@@ -978,16 +1026,27 @@ function mod:SpalteEinhaengen()
             DoCellUpdate = ns.UpdateZelle,
         }, "wowutils", "after")             -- rechts neben die WowUtils-Spalte
 
+        -- „Priorität": die Zahl aus der Liste — nur Anzeige, zaehlt nicht in die Gewichtung.
+        voting:AddColumn({
+            colName = SPALTE_PRIO,
+            name = "Priorität",
+            width = 84,
+            align = "CENTER",
+            sortnext = SPALTE,
+            comparesort = vergleichePrio,
+            DoCellUpdate = ns.UpdateZellePrio,
+        }, SPALTE, "after")
+
         -- „Items": insgesamt + heute. Nur „heute" wirkt als Faktor.
         voting:AddColumn({
             colName = SPALTE_ITEMS,
             name = "Items",
             width = 118,
             align = "CENTER",
-            sortnext = SPALTE,
+            sortnext = SPALTE_PRIO,
             comparesort = vergleicheItems,
             DoCellUpdate = ns.UpdateZelleItems,
-        }, SPALTE, "after")
+        }, SPALTE_PRIO, "after")
 
         -- „Crests": hat + frei (Mythic). Die anderen Stufen stehen im Tooltip.
         -- Laesst sich einschalten (Kaestchen in den RCL-Einstellungen oder /wup crests).

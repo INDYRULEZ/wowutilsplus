@@ -1,8 +1,8 @@
 # WoWUtils Plus
 
 Ein Zusatz-Addon für **World of Warcraft**, das im Abstimmungsfenster von
-**RCLootCouncil** vier eigene Spalten anzeigt: den **gewichteten** Sim-Gewinn,
-die erhaltenen **Items**, die **Crests** und die **Tier-Set-Teile**.
+**RCLootCouncil** fünf eigene Spalten anzeigt: den **gewichteten** Sim-Gewinn,
+die **Priorität**, die erhaltenen **Items**, die **Crests** und die **Tier-Set-Teile**.
 Es setzt auf den Daten von [WowUtils](https://wowutils.com) auf und lässt das
 Original-Addon unangetastet.
 
@@ -19,18 +19,17 @@ Original-Addon unangetastet.
   ```
   Grundwert aus WowUtils             +510,00 (+0,26 %)
   x1,00  Rolle: DPS                   +0,00
-  x0,90  Prio: 2                     -51,00
   x1,00  Wunschliste: Best in Slot    +0,00
-  x0,94  Average log: 42,50 %        -27,54
-  x0,95  First kill: Platz 8/22      -22,95
-  x0,92  Movement: -8,00 %           -36,72
+  x0,94  Average log: 42,50 %        -30,60
+  x0,95  First kill: Platz 8/22      -25,50
   x0,73  Items 2 · seit Reset 2 · Crests 10 + 10   -102,24
-  Gewichtet                          +269,55 (+0,14 %)
+  Gewichtet                          +315,00 (+0,16 %)
   ```
 
   Die Beträge laufen mit und summieren sich genau zum Ergebnis. Zwei Blöcke werden dabei
-  **addiert**: die drei Leistungs-Abzüge (Average log, First kill, Movement) und die beiden
-  Posten Items und Crests — beide rechnen jeweils auf demselben Stand.
+  **addiert**: die beiden Leistungs-Abzüge (Average log, First kill) und die beiden
+  Posten Items und Crests — beide rechnen jeweils auf demselben Stand. Die **Priorität**
+  steht nur als Spalte daneben und zählt nicht in die Gewichtung.
 
 - **Gewinn in Prozent hinter dem Wert:** Bei **DPS und Tanks** steht hinter dem gewichteten Wert
   **unser eigener** Prozentsatz — `+342,72 (+0,17 %)`, also der gewichtete Wert im Verhältnis zum
@@ -45,8 +44,9 @@ Original-Addon unangetastet.
   geschätzt. Sortiert wird weiter nach dem **gewichteten Wert**, nicht nach dem Prozentwert
 - **Sortierbar:** Klick auf die Spaltenüberschrift sortiert numerisch nach dem
   gewichteten Wert (nicht nach dem angezeigten Text)
-- **Vier weitere Spalten:** **„Items"** (insgesamt · seit Reset), **„Crests"** (Mythic: in der
-  Tasche + frei), **„Set"** und **„Roll"**. Der Tooltip der Items-Spalte listet die seit dem Wochen-Reset
+- **Fünf weitere Spalten:** **„Priorität"** (die Zahl aus der Liste, nur Anzeige), **„Items"**
+  (insgesamt · seit Reset), **„Crests"** (Mythic: in der Tasche + frei), **„Set"** und **„Roll"**.
+  Der Tooltip der Items-Spalte listet die seit dem Wochen-Reset
   erhaltenen Teile, der der Crest-Spalte die Stufen **Hero und Mythic**. RCL protokolliert eine
   Vergabe gelegentlich **doppelt** (gleicher Itemlink, gleicher Tag, andere Eintrags-ID) — ein
   Itemlink pro Tag zählt deshalb nur **einmal**
@@ -67,17 +67,19 @@ Original-Addon unangetastet.
 
 Zwei Blöcke werden **addiert**, alles andere multipliziert:
 
-**Rolle × Prioritätsliste × Wunschliste × (1 − (Average-Abzug + First-kill-Abzug + Movement-Abzug)) × (1 − (Items-Abzug + Crests-Abzug))**
+**Rolle × Wunschliste × (1 − (Average-Abzug + First-kill-Abzug)) × (1 − (Items-Abzug + Crests-Abzug))**
 
-- **Leistung:** Average log, First kill log und Movement rechnen alle drei auf demselben Stand —
-  dem Wert nach Rolle, Prio und Wunschliste — und werden **addiert**.
-  *Beispiel:* −10 % Average, −15 % First kill und −8 % Movement ergeben zusammen **33 %**; beim
-  Multiplizieren wären es 30 % gewesen. (Das Beispiel dient nur dem Vergleich der beiden
+- **Leistung:** Average log und First kill log rechnen beide auf demselben Stand —
+  dem Wert nach Rolle und Wunschliste — und werden **addiert**.
+  *Beispiel:* −10 % Average und −15 % First kill ergeben zusammen **25 %**; beim
+  Multiplizieren wären es 23,5 % gewesen. (Das Beispiel dient nur dem Vergleich der beiden
   Rechenarten — welche Abzüge gelten, steht auf der Seite.)
+- **Priorität:** wird nur angezeigt (eigene Spalte im Fenster), sie zählt **nicht** in die
+  Gewichtung.
 - **Items und Crests** bilden zusammen **einen** Faktor: auch hier werden die beiden Abzüge
   addiert. Beide Stellschrauben der Seite bleiben erhalten, im Tooltip steht dafür **eine** Zeile.
 
-Rolle, Prioritätsliste und Wunschliste bleiben multiplikativ.
+Rolle und Wunschliste bleiben multiplikativ.
 
 **Bereiche abschaltbar:** Auf der Webseite lässt sich jeder der drei Bereiche **Wunschliste**,
 **Warcraft Logs** und **Items & Crests** mit einem Kästchen („Nicht mitrechnen“) ganz aus der
@@ -95,11 +97,10 @@ Prioritäten-Seite eingestellt und dort jederzeit geändert — die README würd
 | Faktor | Wirkung |
 |---|---|
 | **Rolle** | je Rolle ein eigener Faktor (DPS, Healer, Tank) |
-| **Prioritätsliste** | 1 = kein Abzug, dann je Stufe 10 % mehr — **Platz 10 = voller Abzug (−100 %)**. Fest im Addon, nicht einstellbar |
+| **Prioritätsliste** | nur Anzeige als eigene Spalte im Fenster — **kein** Einfluss auf die Gewichtung |
 | **Wunschliste** | Best in Slot und „Upgrade" werden unterschiedlich gewichtet; greift nur, wenn jemand das Item als BiS bzw. Upgrade führt |
 | **Average log** | 100er Log = kein Abzug, 0er Log = der eingestellte Höchstbetrag, dazwischen linear |
 | **First kill log** | Platz 1 = kein Abzug, letzter Platz = der eingestellte Höchstbetrag, dazwischen linear |
-| **Movement/Survival** | von Hand gepflegte Prozentangabe, wird in einen Faktor umgerechnet (mit Obergrenze) |
 | **Items seit Reset** | Abzug je Item, das der Spieler **seit dem letzten Wochen-Reset** erhalten hat, mit Untergrenze. Die Gesamtzahl wird nur angezeigt. Bildet mit den Crests **einen** Faktor, die Abzüge addieren sich. 🔴 Ein Itemlink pro Tag zählt **einmal** — RCL protokolliert dieselbe Vergabe manchmal doppelt |
 | **Crests** | Mythic-Crests, Eingang = „in der Tasche + bis zur Obergrenze frei": je mehr noch offen ist, desto weniger Abzug — ab einer Schwelle gar keiner. Bildet mit den Items **einen** Faktor |
 
@@ -132,7 +133,7 @@ mitgeliefert. Sie werden außerhalb des Spiels gepflegt und berechnet.
 
 ## Spalten ein- und ausblenden
 
-Zwei der vier eigenen Spalten sind **standardmäßig ausgeblendet** und lassen sich einschalten —
+Zwei der fünf eigenen Spalten sind **standardmäßig ausgeblendet** und lassen sich einschalten —
 beim Start **und** im Betrieb, ohne Neuladen. Beides wird gespeichert und gilt auch nach dem
 nächsten Login:
 
@@ -140,7 +141,7 @@ nächsten Login:
   Kästchen **„Set-Spalte anzeigen"**, oder `/wup set`
 - **Crests-Spalte** — Kästchen **„Crests-Spalte anzeigen"**, oder `/wup crests`
 
-Die Spalten „Gewichtet" und „Items" bleiben immer sichtbar.
+Die Spalten „Gewichtet", „Priorität" und „Items" bleiben immer sichtbar.
 
 ## Die Set-Spalte
 
@@ -216,14 +217,15 @@ bekommt Updates automatisch.
 | Datei | Inhalt |
 |---|---|
 | `core.lua` | Gewichtungen, Rollen-Erkennung, Befehle |
-| `rclc.lua` | die drei Spalten im RCLootCouncil-Fenster (offizielle Spalten-API) |
-| `prioliste.lua` | Prioritätsliste je Charakter (1–5) |
+| `rclc.lua` | die Spalten im RCLootCouncil-Fenster (offizielle Spalten-API) |
+| `prioliste.lua` | Prioritätsliste je Charakter (1–10, nur Anzeige) |
 | `gewichte.lua` | Rollen-, Wunschlisten- und Leistungsfaktoren |
 | `loot.lua` | Rechenkurven für „Items seit Reset" und „Crests" |
 | `daten.lua` | Datenquellen: RCLootCouncil-Loot-Historie und WowUtils-Währungen |
 | `wowutilsplus.toc` | Addon-Manifest |
 
-Die Prioritätsliste ordnet jedem Charakter eine Zahl von 1 bis 5 zu. Die Zuordnung ist
+Die Prioritätsliste ordnet jedem Charakter eine Zahl von 1 bis 10 zu; sie wird im Fenster
+angezeigt und zählt **nicht** in die Gewichtung. Die Zuordnung ist
 unabhängig von Groß-/Kleinschreibung und Schreibweise (Akzente werden ignoriert), damit
 Namen aus einer externen Liste zu den Charakteren im Spiel passen. Sie gilt für den Main
 **und** die Nebencharaktere einer Person.

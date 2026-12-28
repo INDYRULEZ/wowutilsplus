@@ -28,16 +28,17 @@ local ns = {}
 local chunk = assert(loadfile("core.lua"))
 chunk("WowUtilsPlus", ns)
 
--- Die erwartete Reihe: 10-%-Schritte, Platz 10 = voller Abzug.
-local erwartet = {1.00, 0.90, 0.80, 0.70, 0.60, 0.50, 0.40, 0.30, 0.20, 0.00}
+-- 🔴 Jonas, 28.12.2026: Die Prioritaet zaehlt NICHT mehr in die Gewichtung. Sie wird nur
+-- noch angezeigt (Spalte „Prioritaet" im Loot-Fenster). ns.PrioFaktor liefert fuer jeden
+-- Platz 1.00 — auch fuer die 10.
+local erwartet = {1.00, 1.00, 1.00, 1.00, 1.00, 1.00, 1.00, 1.00, 1.00, 1.00}
 for i, soll in ipairs(erwartet) do
-    pruefe(string.format("Platz %2d -> Faktor %.2f  (Abzug %3.0f %%)",
-                         i, soll, (1 - soll) * 100),
+    pruefe(string.format("Platz %2d -> Faktor %.2f  (ohne Wirkung)", i, soll),
            string.format("%.2f", soll), string.format("%.2f", ns.PrioFaktor(i)))
 end
 pruefe("ohne Priorität -> 1.00        ", "1.00", string.format("%.2f", ns.PrioFaktor(nil)))
-pruefe("Platz 11 (über 10) -> 0.00    ", "0.00", string.format("%.2f", ns.PrioFaktor(11)))
-pruefe("Platz 0 -> 1.00 (nicht negativ)", "1.00", string.format("%.2f", ns.PrioFaktor(0)))
+pruefe("Platz 11 (über 10) -> 1.00    ", "1.00", string.format("%.2f", ns.PrioFaktor(11)))
+pruefe("Platz 0 -> 1.00               ", "1.00", string.format("%.2f", ns.PrioFaktor(0)))
 
 print()
 if fehler == 0 then
