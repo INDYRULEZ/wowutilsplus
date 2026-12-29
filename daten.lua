@@ -86,41 +86,6 @@ local function seitReset()
     return date("%Y/%m/%d %H:%M:%S", anfang)
 end
 
-local function itemsStandRoh(kandidat)
-    local liste = historie(kandidat)
-    if not liste then return nil end
-    local grenze = seitReset()
-    local gesamt, anzahl, links = 0, 0, {}
-    local gesehen, gesehenReset = {}, {}
-    for _, e in ipairs(liste) do
-        local tag = tostring(e.date or "")
-        local link = tostring(e.lootWon or "")
-        -- Schluessel je Itemlink und Tag: ein leerer Link/Datum zaehlt normal (nichts wird
-        -- zusammengefasst, was nicht sicher dieselbe Vergabe ist).
-        local schluessel = (tag ~= "" and link ~= "") and (tag .. "|" .. link) or nil
-        if not schluessel then
-            gesamt = gesamt + 1
-        elseif not gesehen[schluessel] then
-            gesehen[schluessel] = true
-            gesamt = gesamt + 1
-        end
-        local wann = tag .. " " .. tostring(e.time or "")
-        if wann >= grenze and (not schluessel or not gesehenReset[schluessel]) then
-            if schluessel then gesehenReset[schluessel] = true end
-            anzahl = anzahl + 1
-            if e.lootWon then links[#links + 1] = e.lootWon end
-        end
-    end
-    return { gesamt = gesamt, seitReset = anzahl, seitResetListe = links, grenze = grenze }
-end
-
---- Items insgesamt und seit dem letzten Weekly-Reset fuer einen Kandidaten.
---- @param kandidat string "Name-Realm"
---- @return table? { gesamt = n, seitReset = n, seitResetListe = { links }, grenze = "…" }
-function ns.ItemsStand(kandidat)
-    return kurzMerken("items", itemsStandRoh, kandidat)
-end
-
 --- Kurzform der Schwierigkeit aus der RCL-Historie: NHC / HC / M (sonst nil).
 local function stufeKurz(diffId, instanz)
     diffId = tonumber(diffId)
@@ -135,6 +100,44 @@ local function stufeKurz(diffId, instanz)
     return nil
 end
 
+local function itemsStandRoh(kandidat)
+    local liste = historie(kandidat)
+    if not liste then return nil end
+    local grenze = seitReset()
+    local gesamt, anzahl, links = 0, 0, {}
+    local gesehen, gesehenReset = {}, {}
+    for _, e in ipairs(liste) do
+        -- 🔴 NHC fliegt raus (Jonas, 29.12.2026): zaehlt nicht, erscheint nicht — nur in dieser Spalte.
+        if stufeKurz(e.difficultyID, e.instance) ~= "NHC" then
+            local tag = tostring(e.date or "")
+            local link = tostring(e.lootWon or "")
+            -- Schluessel je Itemlink und Tag: ein leerer Link/Datum zaehlt normal (nichts wird
+            -- zusammengefasst, was nicht sicher dieselbe Vergabe ist).
+            local schluessel = (tag ~= "" and link ~= "") and (tag .. "|" .. link) or nil
+            if not schluessel then
+                gesamt = gesamt + 1
+            elseif not gesehen[schluessel] then
+                gesehen[schluessel] = true
+                gesamt = gesamt + 1
+            end
+            local wann = tag .. " " .. tostring(e.time or "")
+            if wann >= grenze and (not schluessel or not gesehenReset[schluessel]) then
+                if schluessel then gesehenReset[schluessel] = true end
+                anzahl = anzahl + 1
+                if e.lootWon then links[#links + 1] = e.lootWon end
+            end
+        end
+    end
+    return { gesamt = gesamt, seitReset = anzahl, seitResetListe = links, grenze = grenze }
+end
+
+--- Items insgesamt und seit dem letzten Weekly-Reset fuer einen Kandidaten.
+--- @param kandidat string "Name-Realm"
+--- @return table? { gesamt = n, seitReset = n, seitResetListe = { links }, grenze = "…" }
+function ns.ItemsStand(kandidat)
+    return kurzMerken("items", itemsStandRoh, kandidat)
+end
+
 --- Die Items eines Kandidaten nach Wochen, neueste zuerst — fuer den Tooltip der Spalte.
 --- 🔴 Dieselbe Vergabe doppelt (gleicher Itemlink, gleicher Tag) zaehlt auch hier nur einmal.
 --- @param kandidat string "Name-Realm"
@@ -147,7 +150,7 @@ function ns.ItemsWochen(kandidat)
     local jetzt = time()
     local gesehen, wochen = {}, {}
     for _, e in ipairs(liste) do
-        if e.lootWon then
+        if e.lootWon and stufeKurz(e.difficultyID, e.instance) ~= "NHC" then
             local tag = tostring(e.date or "")
             local link = tostring(e.lootWon)
             local schluessel = (tag ~= "" and link ~= "") and (tag .. "|" .. link) or nil

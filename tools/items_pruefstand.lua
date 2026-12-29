@@ -101,7 +101,7 @@ pruefe("Tooltip hat Woche vom", true, tip:find("Woche vom") ~= nil)
 pruefe("Tooltip nennt einen Boss", true, tip:find("Ula'tek") ~= nil or tip:find("Vashnik") ~= nil)
 -- Kurzform der Schwierigkeit (NHC/HC/M) an der Item-Zeile
 pruefe("Tooltip zeigt Kurzform", true, tip:find("· M") ~= nil or tip:find("· HC") ~= nil)
-pruefe("NHC kommt vor", true, tip:find("· NHC") ~= nil)
+pruefe("kein NHC in der Spalte (Jonas 29.12.2026)", nil, tip:find("NHC"))
 local stufen = {}
 for _, w in ipairs(ns.ItemsWochen("Indydrakes-Proudmoore")) do
     for _, it in ipairs(w.items) do stufen[it.stufe] = (stufen[it.stufe] or 0) + 1 end
@@ -119,7 +119,12 @@ pruefe("Summe der Item-Zeilen == insgesamt", gesamtSoll, gezaehlt)
 local zeilen = {}
 for zeile in tip:gmatch("[^\n]+") do zeilen[#zeilen + 1] = zeile end
 pruefe("Zeile 1 ist Items", "Items", zeilen[1])
-pruefe("Zeile 2 ist die Kurzfassung", true, zeilen[2] ~= nil and zeilen[2]:find("NHC") ~= nil and zeilen[2]:find("MYTH") ~= nil)
+pruefe("Zeile 2 ist die Kurzfassung", true, zeilen[2] ~= nil and zeilen[2]:find("HC") ~= nil and zeilen[2]:find("MYTH") ~= nil and zeilen[2]:find("NHC") == nil)
+pruefe("kein NHC in irgendeiner Wochen-Zeile", nil, (function()
+    for _, w in ipairs(ns.ItemsWochen("Indydrakes-Proudmoore")) do
+        for _, it in ipairs(w.items) do if it.stufe == "NHC" then return "NHC" end end
+    end
+end)())
 pruefe("Kurzfassung vor insgesamt", true, zeilen[2]:find("insgesamt") == nil and zeilen[3]:find("insgesamt") ~= nil)
 print("   Kurzfassung: " .. tostring(zeilen[2]))
 pruefe("Wochenzahl == alle Wochen der Historie", true, #wochen == #ns.ItemsWochen("Indydrakes-Proudmoore"))
