@@ -898,7 +898,7 @@ function mod:SpalteEinhaengen()
         voting:AddColumn({
             colName = SPALTE_PRIO,
             name = "Priorität",
-            width = 42,           -- 29.12.2026: halbiert, von 84
+            width = 50,           -- 29.12.2026: 84 → 42 → 50
             align = "CENTER",
             sortnext = SPALTE,
             comparesort = vergleichePrio,
