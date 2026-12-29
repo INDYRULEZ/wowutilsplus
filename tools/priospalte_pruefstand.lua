@@ -63,7 +63,7 @@ print("A) Spalte wird eingehaengt und steht direkt rechts neben Gewichtet")
 modul:SpalteEinhaengen()
 local namen = {}
 for _, s in ipairs(spalten) do namen[#namen + 1] = s.colName end
-pruefe("Reihenfolge", "wowutils, wowutilsplus, wowutilsplusprio, wowutilsplusitems, wowutilsplusroll", table.concat(namen, ", "))
+pruefe("Reihenfolge", "wowutils, wowutilsplus, wowutilsplusprio, wowutilsplusitems", table.concat(namen, ", "))
 pruefe("Spaltentitel", "Priorität", specs.wowutilsplusprio and specs.wowutilsplusprio.name)
 pruefe("sortnext", "wowutilsplus", specs.wowutilsplusprio and specs.wowutilsplusprio.sortnext)
 pruefe("DoCellUpdate gesetzt", true, type(specs.wowutilsplusprio.DoCellUpdate) == "function")

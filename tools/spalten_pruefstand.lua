@@ -136,26 +136,30 @@ local function sortnext(vw, colName)
     end
 end
 
+local function niemand(vw, colName)
+    for _, s in ipairs(vw.spalten) do
+        if s.colName == colName then return s.colName end
+    end
+    return nil
+end
+
 local BASIS = "wowutils, wowutilsplus, wowutilsplusprio, wowutilsplusitems"
 
 print("1) Vorgabe: nur Gewichtet + Items — Crests und Set sind aus")
 do
     local w = welt({})
     w.modul:SpalteEinhaengen()
-    pruefe("Spalten", BASIS .. ", wowutilsplusroll", namen(w.vw))
+    pruefe("Spalten", BASIS .. "", namen(w.vw))
     pruefe("Prio zeigt auf Gewichtet", "wowutilsplus", sortnext(w.vw, "wowutilsplusprio"))
     pruefe("Items zeigt auf Prio", "wowutilsplusprio", sortnext(w.vw, "wowutilsplusitems"))
-    pruefe("Roll zeigt auf Items", "wowutilsplusitems",
-           sortnext(w.vw, "wowutilsplusroll"))
 end
 
 print("2) Set eingeschaltet, Crests weiter aus: Set hinter Items, Kette auf Items")
 do
     local w = welt({ setSpalte = true })
     w.modul:SpalteEinhaengen()
-    pruefe("Spalten", BASIS .. ", wowutilsplusset, wowutilsplusroll", namen(w.vw))
+    pruefe("Spalten", BASIS .. ", wowutilsplusset", namen(w.vw))
     pruefe("Set zeigt auf Items", "wowutilsplusitems", sortnext(w.vw, "wowutilsplusset"))
-    pruefe("Roll zeigt auf Set", "wowutilsplusset", sortnext(w.vw, "wowutilsplusroll"))
 end
 
 print("3) Crests zur Laufzeit ein: Set zieht nach, Kette auf Crests")
@@ -163,17 +167,15 @@ do
     local w = welt({ setSpalte = true })
     w.modul:SpalteEinhaengen()
     pruefe("Umschalten möglich", true, w.ns.CrestSpalteLiveUmschalten(true))
-    pruefe("Spalten", BASIS .. ", wowutilspluscrests, wowutilsplusset, wowutilsplusroll",
+    pruefe("Spalten", BASIS .. ", wowutilspluscrests, wowutilsplusset",
            namen(w.vw))
     pruefe("Set zeigt auf Crests", "wowutilspluscrests", sortnext(w.vw, "wowutilsplusset"))
-    pruefe("Roll zeigt auf Set", "wowutilsplusset", sortnext(w.vw, "wowutilsplusroll"))
     -- Die Live-Umschaltung aendert NUR die Spalte; die Einstellung schreibt der Befehl/das Kaestchen.
     pruefe("Einstellung unangetastet", false, w.ns.Einstellung("crestSpalte", false))
 
     pruefe("wieder aus", true, w.ns.CrestSpalteLiveUmschalten(false))
-    pruefe("Spalten", BASIS .. ", wowutilsplusset, wowutilsplusroll", namen(w.vw))
+    pruefe("Spalten", BASIS .. ", wowutilsplusset", namen(w.vw))
     pruefe("Set zeigt wieder auf Items", "wowutilsplusitems", sortnext(w.vw, "wowutilsplusset"))
-    pruefe("Roll zeigt wieder auf Set", "wowutilsplusset", sortnext(w.vw, "wowutilsplusroll"))
 end
 
 print("4) Crests zur Laufzeit ein, ohne Set — nichts anderes passiert")
@@ -181,36 +183,32 @@ do
     local w = welt({})
     w.modul:SpalteEinhaengen()
     w.ns.CrestSpalteLiveUmschalten(true)
-    pruefe("Spalten", BASIS .. ", wowutilspluscrests, wowutilsplusroll", namen(w.vw))
+    pruefe("Spalten", BASIS .. ", wowutilspluscrests", namen(w.vw))
     pruefe("Set ist nicht da", nil, sortnext(w.vw, "wowutilsplusset"))
-    pruefe("Roll zeigt auf Crests", "wowutilspluscrests", sortnext(w.vw, "wowutilsplusroll"))
 end
 
 print("5) Crests beim Start an")
 do
     local w = welt({ crestSpalte = true })
     w.modul:SpalteEinhaengen()
-    pruefe("Spalten", BASIS .. ", wowutilspluscrests, wowutilsplusroll", namen(w.vw))
-    pruefe("Roll zeigt auf Crests", "wowutilspluscrests", sortnext(w.vw, "wowutilsplusroll"))
+    pruefe("Spalten", BASIS .. ", wowutilspluscrests", namen(w.vw))
 end
 
 print("6) Beide beim Start an")
 do
     local w = welt({ crestSpalte = true, setSpalte = true })
     w.modul:SpalteEinhaengen()
-    pruefe("Spalten", BASIS .. ", wowutilspluscrests, wowutilsplusset, wowutilsplusroll",
+    pruefe("Spalten", BASIS .. ", wowutilspluscrests, wowutilsplusset",
            namen(w.vw))
     pruefe("Set zeigt auf Crests", "wowutilspluscrests", sortnext(w.vw, "wowutilsplusset"))
-    pruefe("Roll zeigt auf Set", "wowutilsplusset", sortnext(w.vw, "wowutilsplusroll"))
 end
 
 print("7) Set an, Crests beim Start aus (Set muss auf Items zeigen)")
 do
     local w = welt({ crestSpalte = false, setSpalte = true })
     w.modul:SpalteEinhaengen()
-    pruefe("Spalten", BASIS .. ", wowutilsplusset, wowutilsplusroll", namen(w.vw))
+    pruefe("Spalten", BASIS .. ", wowutilsplusset", namen(w.vw))
     pruefe("Set zeigt auf Items", "wowutilsplusitems", sortnext(w.vw, "wowutilsplusset"))
-    pruefe("Roll zeigt auf Set", "wowutilsplusset", sortnext(w.vw, "wowutilsplusroll"))
 end
 
 print("8) Klick-Kaestchen in den RCL-Einstellungen")
@@ -231,13 +229,10 @@ do
     -- Klick auf "an" schreibt die Einstellung UND schaltet sofort um
     t.args.crestSpalte.set(nil, true)
     pruefe("Einstellung geschrieben", true, w.ns.Einstellung("crestSpalte", false))
-    pruefe("Spalte sofort da", BASIS .. ", wowutilspluscrests, wowutilsplusroll", namen(w.vw))
-    pruefe("Roll zeigt auf Crests", "wowutilspluscrests", sortnext(w.vw, "wowutilsplusroll"))
+    pruefe("Spalte sofort da", BASIS .. ", wowutilspluscrests", namen(w.vw))
     t.args.crestSpalte.set(nil, false)
     pruefe("Einstellung zurueck", false, w.ns.Einstellung("crestSpalte", false))
-    pruefe("Spalte sofort weg", BASIS .. ", wowutilsplusroll", namen(w.vw))
-    pruefe("Roll zeigt wieder auf Items", "wowutilsplusitems",
-           sortnext(w.vw, "wowutilsplusroll"))
+    pruefe("Spalte sofort weg", BASIS .. "", namen(w.vw))
 end
 
 print("9) Ohne offenes Fenster: nur die Einstellung, keine Ausnahme")
@@ -247,6 +242,15 @@ do
     w.vw.RemoveColumn = nil
     pruefe("Umschalten meldet 'nicht möglich'", false, w.ns.CrestSpalteLiveUmschalten(true))
     pruefe("Einstellung bleibt unangetastet", false, w.ns.Einstellung("crestSpalte", false))
+end
+
+print("10) Spalte Roll ist ausgebaut")
+do
+    local w = welt({ crestSpalte = true, setSpalte = true })
+    w.modul:SpalteEinhaengen()
+    pruefe("Spalten", BASIS .. ", wowutilspluscrests, wowutilsplusset", namen(w.vw))
+    pruefe("kein wowutilsplusroll", nil, niemand(w.vw, "wowutilsplusroll"))
+    pruefe("Set ist die letzte Spalte", "wowutilsplusset", w.vw.spalten[#w.vw.spalten].colName)
 end
 
 print(string.rep("-", 58))

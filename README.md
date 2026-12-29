@@ -44,18 +44,12 @@ Original-Addon unangetastet.
   geschätzt. Sortiert wird weiter nach dem **gewichteten Wert**, nicht nach dem Prozentwert
 - **Sortierbar:** Klick auf die Spaltenüberschrift sortiert numerisch nach dem
   gewichteten Wert (nicht nach dem angezeigten Text)
-- **Fünf weitere Spalten:** **„Priorität"** (die Zahl aus der Liste, nur Anzeige), **„Items"**
-  (insgesamt · seit Reset), **„Crests"** (Mythic: in der Tasche + frei), **„Set"** und **„Roll"**.
+- **Vier weitere Spalten:** **„Priorität"** (die Zahl aus der Liste, nur Anzeige), **„Items"**
+  (insgesamt · seit Reset), **„Crests"** (Mythic: in der Tasche + frei) und **„Set"**.
   Der Tooltip der Items-Spalte listet die seit dem Wochen-Reset
-  erhaltenen Teile, der der Crest-Spalte die Stufen **Hero und Mythic**. RCL protokolliert eine
+  erhaltenen Teile, der der Crests-Spalte die Stufen **Hero und Mythic**. RCL protokolliert eine
   Vergabe gelegentlich **doppelt** (gleicher Itemlink, gleicher Tag, andere Eintrags-ID) — ein
   Itemlink pro Tag zählt deshalb nur **einmal**
-- **Spalte „Roll":** zeigt, ob der Kandidat **dieses** Item in seiner WowUtils-Wunschliste mit einem
-  Roll-Hinweis markiert hat — **„Bonus-Roll"** bzw. **„Roll"**. 🔴 Die Markierung ist **Freitext**,
-  kein eigenes Feld: üblich sind Notizen wie „bonus roll" oder „roll". Gesucht wird deshalb mit
-  **Wortgrenze**, damit ein Satz wie „…bei coiled altar rollen" **nicht** fälschlich als Roll zählt.
-  Der Tooltip der Zelle zeigt die **vollständige Notiz** des Spielers (dort steht auch alles
-  andere, was er sich zum Item notiert hat). Immer sichtbar, steht ganz rechts
 - **Crests- und Set-Spalte** sind standardmäßig ausgeblendet und lassen sich einschalten
   (Kästchen in den Addon-Einstellungen oder `/wup crests` bzw. `/wup set`). Siehe unten.
 - **Spalte „Set":** ein Buchstabe je Tier-Slot in fester Reihenfolge — **H** Kopf,
@@ -133,7 +127,7 @@ mitgeliefert. Sie werden außerhalb des Spiels gepflegt und berechnet.
 
 ## Spalten ein- und ausblenden
 
-Zwei der fünf eigenen Spalten sind **standardmäßig ausgeblendet** und lassen sich einschalten —
+Zwei der vier eigenen Spalten sind **standardmäßig ausgeblendet** und lassen sich einschalten —
 beim Start **und** im Betrieb, ohne Neuladen. Beides wird gespeichert und gilt auch nach dem
 nächsten Login:
 
