@@ -813,7 +813,7 @@ local function setSpalteEinhaengen(voting, crestsDa)
     voting:AddColumn({
         colName = SPALTE_SET,
         name = "Set",
-        width = 112,
+        width = 84,           -- 29.12.2026: −25 %, von 112
         align = "CENTER",
         sortnext = ziel,
         comparesort = vergleicheSet,
@@ -828,7 +828,7 @@ local function crestSpalteEinhaengen(voting)
     voting:AddColumn({
         colName = SPALTE_CRESTS,
         name = "Crests",
-        width = 96,
+        width = 48,           -- 29.12.2026: halbiert, von 96
         align = "CENTER",
         sortnext = SPALTE_ITEMS,
         comparesort = vergleicheCrests,
@@ -898,7 +898,7 @@ function mod:SpalteEinhaengen()
         voting:AddColumn({
             colName = SPALTE_PRIO,
             name = "Priorität",
-            width = 84,
+            width = 42,           -- 29.12.2026: halbiert, von 84
             align = "CENTER",
             sortnext = SPALTE,
             comparesort = vergleichePrio,
