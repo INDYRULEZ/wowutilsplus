@@ -99,6 +99,15 @@ print("-----------------")
 pruefe("Tooltip hat Diese Woche", true, tip:find("Diese Woche") ~= nil)
 pruefe("Tooltip hat Woche vom", true, tip:find("Woche vom") ~= nil)
 pruefe("Tooltip nennt einen Boss", true, tip:find("Ula'tek") ~= nil or tip:find("Vashnik") ~= nil)
+-- Kurzform der Schwierigkeit (NHC/HC/M) an der Item-Zeile
+pruefe("Tooltip zeigt Kurzform", true, tip:find("· M") ~= nil or tip:find("· HC") ~= nil)
+pruefe("NHC kommt vor", true, tip:find("· NHC") ~= nil)
+local stufen = {}
+for _, w in ipairs(ns.ItemsWochen("Indydrakes-Proudmoore")) do
+    for _, it in ipairs(w.items) do stufen[it.stufe] = (stufen[it.stufe] or 0) + 1 end
+end
+pruefe("jede Zeile hat eine Stufe", 0, stufen[nil] or 0)
+print("   Stufen:", "NHC=" .. tostring(stufen["NHC"]), "HC=" .. tostring(stufen["HC"]), "M=" .. tostring(stufen["M"]))
 -- 🔴 Die Summe der angezeigten Item-Zeilen MUSS "insgesamt" ergeben (Jonas zaehlt nach).
 local gezaehlt = 0
 for zeile in tip:gmatch("[^\n]+") do

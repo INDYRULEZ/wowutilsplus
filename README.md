@@ -47,7 +47,7 @@ Original-Addon unangetastet.
 - **Vier weitere Spalten:** **„Priorität"** (die Zahl aus der Liste, nur Anzeige), **„Items"**
   (insgesamt · seit Reset), **„Crests"** (Mythic: in der Tasche + frei) und **„Set"**.
   Der Tooltip der Items-Spalte listet die erhaltenen Teile **je Woche** (neueste zuerst, alle
-  Wochen) mit dem Boss, von dem sie kommen — die Summe gleicht „insgesamt"; die Priorität hat keinen Tooltip.
+  Wochen) mit dem Boss **und der Schwierigkeit in Kurzform (NHC/HC/M)**; die Priorität hat keinen Tooltip.
   Der Tooltip der Crests-Spalte nennt die Stufen **Hero und Mythic**. RCL protokolliert eine
   Vergabe gelegentlich **doppelt** (gleicher Itemlink, gleicher Tag, andere Eintrags-ID) — ein
   Itemlink pro Tag zählt deshalb nur **einmal**

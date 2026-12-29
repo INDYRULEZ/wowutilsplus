@@ -550,6 +550,7 @@ local function tooltipItems(frame, kandidat)
             for _, it in ipairs(w.items) do
                 local text = "  " .. it.name
                 if it.boss then text = text .. " — " .. it.boss end
+                if it.stufe then text = text .. " · " .. it.stufe end
                 GameTooltip:AddLine(text, 0.62, 0.62, 0.62, true)
             end
         end

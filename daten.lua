@@ -121,6 +121,20 @@ function ns.ItemsStand(kandidat)
     return kurzMerken("items", itemsStandRoh, kandidat)
 end
 
+--- Kurzform der Schwierigkeit aus der RCL-Historie: NHC / HC / M (sonst nil).
+local function stufeKurz(diffId, instanz)
+    diffId = tonumber(diffId)
+    if diffId == 14 then return "NHC" end
+    if diffId == 15 then return "HC" end
+    if diffId == 16 or diffId == 233 then return "M" end
+    if diffId == 17 then return "LFR" end
+    local s = tostring(instanz or "")
+    if s:find("Normal") then return "NHC" end
+    if s:find("Heroic") or s:find("Heroisch") then return "HC" end
+    if s:find("Mythic") or s:find("Mythisch") then return "M" end
+    return nil
+end
+
 --- Die Items eines Kandidaten nach Wochen, neueste zuerst — fuer den Tooltip der Spalte.
 --- 🔴 Dieselbe Vergabe doppelt (gleicher Itemlink, gleicher Tag) zaehlt auch hier nur einmal.
 --- @param kandidat string "Name-Realm"
@@ -164,6 +178,7 @@ function ns.ItemsWochen(kandidat)
                 w.items[#w.items + 1] = {
                     name = link:match("%[(.-)%]") or "?",
                     boss = boss,
+                    stufe = stufeKurz(e.difficultyID, e.instance),
                     datum = tag,
                 }
             end
