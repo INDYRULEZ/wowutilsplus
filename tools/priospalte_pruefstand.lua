@@ -100,15 +100,10 @@ local t2 = zelle(2); pruefe("Balren zeigt", "2", t2)
 local t3 = zelle(3); pruefe("Unbekannt zeigt", "–", t3)
 pruefe("Umlaut-Name mit Umlaut aus Daten", "3", zelle(1) and (function() daten[4] = { name = "Dránash" }; return zelle(4) end)())
 
-print("C) Tooltip der Spalte")
+print("C) Kein Tooltip an der Spalte (Jonas, 29.12.2026)")
 zelle(2)
-fframe.scripte.OnEnter(fframe)          -- im Spiel loest RCL das bei der Maus aus
-local tip = table.concat(tooltipZeilen, " | ")
-pruefe("Tooltip nennt Priorität+Zahl", true, tip:find("Priorit") ~= nil and tip:find("%d+") ~= nil)
-pruefe("Tooltip sagt 'nicht in die Gewichtung'", true, tip:find("nicht in die Gewichtung") ~= nil)
-zelle(3)
-fframe.scripte.OnEnter(fframe)
-pruefe("Tooltip bei fehlender Prio", true, (table.concat(tooltipZeilen, " ")):find("Keine Priorit") ~= nil)
+pruefe("OnEnter ist leer", nil, fframe.scripte.OnEnter)
+pruefe("OnLeave ist leer", nil, fframe.scripte.OnLeave)
 
 print("D) Sortieren der Prio-Spalte")
 local cv = specs.wowutilsplusprio.comparesort

@@ -473,18 +473,6 @@ local function prioZelle(kandidat)
     return ns.PrioVon(kandidat)
 end
 
-local function tooltipPrio(frame, kandidat)
-    GameTooltip:SetOwner(frame, "ANCHOR_RIGHT")
-    local prio = prioZelle(kandidat)
-    if prio then
-        GameTooltip:AddDoubleLine("Priorität", tostring(prio), 1, 1, 1, 1, 0.85, 0.2)
-        GameTooltip:AddLine(grau("Nur Anzeige — zählt nicht in die Gewichtung."))
-    else
-        GameTooltip:AddLine(grau("Keine Priorität eingetragen."))
-    end
-    GameTooltip:Show()
-end
-
 function ns.UpdateZellePrio(rowFrame, frame, data, cols, row, realrow, column, fShow, tabelle)
     local kandidat = data and data[realrow] and data[realrow].name
     frame.text:SetWordWrap(false)
@@ -500,8 +488,9 @@ function ns.UpdateZellePrio(rowFrame, frame, data, cols, row, realrow, column, f
         frame.text:SetText("–")
         frame.text:SetTextColor(0.6, 0.6, 0.6)
     end
-    frame:SetScript("OnEnter", function(self) tooltipPrio(self, kandidat) end)
-    frame:SetScript("OnLeave", function() GameTooltip:Hide() end)
+    -- Kein Tooltip (Jonas, 29.12.2026): die Spalte ist nur die Zahl.
+    frame:SetScript("OnEnter", nil)
+    frame:SetScript("OnLeave", nil)
 end
 
 local function vergleichePrio(self, rowa, rowb)
@@ -552,8 +541,18 @@ local function tooltipItems(frame, kandidat)
     GameTooltip:AddLine("Items")
     GameTooltip:AddDoubleLine("insgesamt", tostring(stand.gesamt), 1, 1, 1, 1, 1, 1)
     GameTooltip:AddDoubleLine("seit Reset", tostring(stand.seitReset), 1, 1, 1, 1, 1, 1)
-    for i = 1, math.min(#(stand.seitResetListe or {}), 8) do
-        GameTooltip:AddLine(stand.seitResetListe[i], 0.62, 0.62, 0.62, true)
+    -- Je Woche die Items, mit Boss (Jonas, 29.12.2026) — neueste Woche zuerst, hoechstens 8.
+    local wochen = ns.ItemsWochen and ns.ItemsWochen(kandidat)
+    if wochen then
+        for i = 1, math.min(#wochen, 8) do
+            local w = wochen[i]
+            GameTooltip:AddLine(w.name .. " (" .. #w.items .. ")", 1, 0.85, 0.2)
+            for _, it in ipairs(w.items) do
+                local text = "  " .. it.name
+                if it.boss then text = text .. " — " .. it.boss end
+                GameTooltip:AddLine(text, 0.62, 0.62, 0.62, true)
+            end
+        end
     end
     if faktor ~= 1.0 then
         GameTooltip:AddDoubleLine("Faktor", ns.Faktor(faktor), 1, 1, 1, 1, 0.85, 0.2)

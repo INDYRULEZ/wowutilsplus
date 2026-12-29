@@ -65,20 +65,25 @@ local function historie(kandidat)
     return liste
 end
 
+--- Beginn der laufenden Woche (Weekly-Reset) als Zeitpunkt. nil, wenn die Spiel-API fehlt.
+local function wochenAnfang()
+    if C_DateAndTime and C_DateAndTime.GetSecondsUntilWeeklyReset then
+        local ok, s = pcall(C_DateAndTime.GetSecondsUntilWeeklyReset)
+        if ok and tonumber(s) then return time() - (604800 - tonumber(s)) end
+    end
+    return nil
+end
+
 --- Ab wann zaehlen die Items: seit dem letzten Weekly-Reset (Mittwoch).
 --- 🔴 Verglichen wird als **Text** ("YYYY/MM/DD HH:MM:SS"): RCL legt Datum und Uhrzeit genau
 --- in dieser Form ab, beide aus derselben Uhr — also ohne Zeitzonen-Rechnerei.
 --- Das Format ist fest breit und nullgefuellt, deshalb sortiert der Text wie die Zeit.
 local function seitReset()
-    local bisReset
-    if C_DateAndTime and C_DateAndTime.GetSecondsUntilWeeklyReset then
-        local ok, s = pcall(C_DateAndTime.GetSecondsUntilWeeklyReset)
-        if ok then bisReset = tonumber(s) end
-    end
-    if not bisReset then
+    local anfang = wochenAnfang()
+    if not anfang then
         return date("%Y/%m/%d 00:00:00")     -- Notnagel, falls die Spiel-API fehlt
     end
-    return date("%Y/%m/%d %H:%M:%S", time() - (604800 - bisReset))
+    return date("%Y/%m/%d %H:%M:%S", anfang)
 end
 
 local function itemsStandRoh(kandidat)
@@ -114,6 +119,61 @@ end
 --- @return table? { gesamt = n, seitReset = n, seitResetListe = { links }, grenze = "…" }
 function ns.ItemsStand(kandidat)
     return kurzMerken("items", itemsStandRoh, kandidat)
+end
+
+--- Die Items eines Kandidaten nach Wochen, neueste zuerst — fuer den Tooltip der Spalte.
+--- 🔴 Dieselbe Vergabe doppelt (gleicher Itemlink, gleicher Tag) zaehlt auch hier nur einmal.
+--- @param kandidat string "Name-Realm"
+--- @return table? { { name = "Diese Woche"|"Letzte Woche"|"Woche vom 24.12.", items =
+---                    { { name = "Itemname", boss = "Ula'tek"|nil, datum = "YYYY/MM/DD" } } } }
+function ns.ItemsWochen(kandidat)
+    local liste = historie(kandidat)
+    if not liste then return nil end
+    local anfang = wochenAnfang()
+    local jetzt = time()
+    local gesehen, wochen = {}, {}
+    for _, e in ipairs(liste) do
+        if e.lootWon then
+            local tag = tostring(e.date or "")
+            local link = tostring(e.lootWon)
+            local schluessel = (tag ~= "" and link ~= "") and (tag .. "|" .. link) or nil
+            if not schluessel or not gesehen[schluessel] then
+                if schluessel then gesehen[schluessel] = true end
+                local nr = 0
+                if anfang then
+                    local wann = tag .. " " .. tostring(e.time or "")
+                    while nr < 52 and wann < date("%Y/%m/%d %H:%M:%S", anfang - nr * 604800) do
+                        nr = nr + 1
+                    end
+                end
+                local w = wochen[nr]
+                if not w then
+                    local name
+                    if nr == 0 then
+                        name = anfang and "Diese Woche" or "Diese Woche / frueher"
+                    elseif nr == 1 then
+                        name = "Letzte Woche"
+                    else
+                        name = "Woche vom " .. date("%d.%m.", (anfang or jetzt) - nr * 604800)
+                    end
+                    w = { name = name, items = {} }
+                    wochen[nr] = w
+                end
+                local boss = e.boss
+                if boss == "" or boss == "Unknown" then boss = nil end
+                w.items[#w.items + 1] = {
+                    name = link:match("%[(.-)%]") or "?",
+                    boss = boss,
+                    datum = tag,
+                }
+            end
+        end
+    end
+    local aus = {}
+    for nr = 0, 52 do
+        if wochen[nr] then aus[#aus + 1] = wochen[nr] end
+    end
+    return #aus > 0 and aus or nil
 end
 
 -- ---------------------------------------------------------------------------

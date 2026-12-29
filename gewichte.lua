@@ -1,5 +1,5 @@
 -- Automatisch erzeugt — NICHT von Hand editieren.
--- Quelle: Weboberfläche (Loot-Council-Prioritäten), Stand: 29.12.2026 09:47
+-- Quelle: Weboberfläche (Loot-Council-Prioritäten), Stand: 29.12.2026 10:25
 
 local _, ns = ...
 
