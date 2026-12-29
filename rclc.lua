@@ -539,11 +539,33 @@ local function tooltipItems(frame, kandidat)
         return
     end
     GameTooltip:AddLine("Items")
+    -- 🔴 Am Anfang die Kurzfassung: "5 NHC, 3 HC, 2 MYTH" (Jonas, 29.12.2026).
+    local wochen = ns.ItemsWochen and ns.ItemsWochen(kandidat)
+    if wochen then
+        local zahl, reihe = {}, {}
+        for _, w in ipairs(wochen) do
+            for _, it in ipairs(w.items) do
+                if it.stufe then zahl[it.stufe] = (zahl[it.stufe] or 0) + 1 end
+            end
+        end
+        for _, s in ipairs({ "NHC", "HC", "MYTH", "LFR" }) do
+            local n = zahl[s] or ((s == "MYTH") and zahl["M"] or nil)
+            if n and n > 0 then reihe[#reihe + 1] = n .. " " .. s end
+        end
+        -- Items ohne Stufe (alte Eintraege) nicht verschweigen
+        local ohne = 0
+        for _, w in ipairs(wochen) do
+            for _, it in ipairs(w.items) do if not it.stufe then ohne = ohne + 1 end end
+        end
+        if ohne > 0 then reihe[#reihe + 1] = ohne .. " ohne Angabe" end
+        if #reihe > 0 then
+            GameTooltip:AddLine(table.concat(reihe, ", "), 1, 0.85, 0.2)
+        end
+    end
     GameTooltip:AddDoubleLine("insgesamt", tostring(stand.gesamt), 1, 1, 1, 1, 1, 1)
     GameTooltip:AddDoubleLine("seit Reset", tostring(stand.seitReset), 1, 1, 1, 1, 1, 1)
     -- Je Woche die Items, mit Boss (Jonas, 29.12.2026) — neueste zuerst. 🔴 ALLE Wochen zeigen:
     -- die Summe der Zeilen muss „insgesamt" ergeben (jonas zaehlt nach), nicht abschneiden.
-    local wochen = ns.ItemsWochen and ns.ItemsWochen(kandidat)
     if wochen then
         for _, w in ipairs(wochen) do
             GameTooltip:AddLine(w.name .. " (" .. #w.items .. ")", 1, 0.85, 0.2)

@@ -115,6 +115,13 @@ for zeile in tip:gmatch("[^\n]+") do
 end
 local gesamtSoll = tonumber(tip:match("insgesamt (%d+)"))
 pruefe("Summe der Item-Zeilen == insgesamt", gesamtSoll, gezaehlt)
+-- Kurzfassung oben: "2 NHC, 10 HC, 9 MYTH"
+local zeilen = {}
+for zeile in tip:gmatch("[^\n]+") do zeilen[#zeilen + 1] = zeile end
+pruefe("Zeile 1 ist Items", "Items", zeilen[1])
+pruefe("Zeile 2 ist die Kurzfassung", true, zeilen[2] ~= nil and zeilen[2]:find("NHC") ~= nil and zeilen[2]:find("MYTH") ~= nil)
+pruefe("Kurzfassung vor insgesamt", true, zeilen[2]:find("insgesamt") == nil and zeilen[3]:find("insgesamt") ~= nil)
+print("   Kurzfassung: " .. tostring(zeilen[2]))
 pruefe("Wochenzahl == alle Wochen der Historie", true, #wochen == #ns.ItemsWochen("Indydrakes-Proudmoore"))
 
 print("C) Ohne Wochenquelle kein Absturz (ItemsWochen fehlt)")
