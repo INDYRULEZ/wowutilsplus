@@ -99,6 +99,14 @@ print("-----------------")
 pruefe("Tooltip hat Diese Woche", true, tip:find("Diese Woche") ~= nil)
 pruefe("Tooltip hat Woche vom", true, tip:find("Woche vom") ~= nil)
 pruefe("Tooltip nennt einen Boss", true, tip:find("Ula'tek") ~= nil or tip:find("Vashnik") ~= nil)
+-- 🔴 Die Summe der angezeigten Item-Zeilen MUSS "insgesamt" ergeben (Jonas zaehlt nach).
+local gezaehlt = 0
+for zeile in tip:gmatch("[^\n]+") do
+    if zeile:sub(1, 2) == "  " and not zeile:find("insgesamt") and not zeile:find("seit Reset") then gezaehlt = gezaehlt + 1 end
+end
+local gesamtSoll = tonumber(tip:match("insgesamt (%d+)"))
+pruefe("Summe der Item-Zeilen == insgesamt", gesamtSoll, gezaehlt)
+pruefe("Wochenzahl == alle Wochen der Historie", true, #wochen == #ns.ItemsWochen("Indydrakes-Proudmoore"))
 
 print("C) Ohne Wochenquelle kein Absturz (ItemsWochen fehlt)")
 local alt = ns.ItemsWochen

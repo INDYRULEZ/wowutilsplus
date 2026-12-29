@@ -541,11 +541,11 @@ local function tooltipItems(frame, kandidat)
     GameTooltip:AddLine("Items")
     GameTooltip:AddDoubleLine("insgesamt", tostring(stand.gesamt), 1, 1, 1, 1, 1, 1)
     GameTooltip:AddDoubleLine("seit Reset", tostring(stand.seitReset), 1, 1, 1, 1, 1, 1)
-    -- Je Woche die Items, mit Boss (Jonas, 29.12.2026) — neueste Woche zuerst, hoechstens 8.
+    -- Je Woche die Items, mit Boss (Jonas, 29.12.2026) — neueste zuerst. 🔴 ALLE Wochen zeigen:
+    -- die Summe der Zeilen muss „insgesamt" ergeben (jonas zaehlt nach), nicht abschneiden.
     local wochen = ns.ItemsWochen and ns.ItemsWochen(kandidat)
     if wochen then
-        for i = 1, math.min(#wochen, 8) do
-            local w = wochen[i]
+        for _, w in ipairs(wochen) do
             GameTooltip:AddLine(w.name .. " (" .. #w.items .. ")", 1, 0.85, 0.2)
             for _, it in ipairs(w.items) do
                 local text = "  " .. it.name
