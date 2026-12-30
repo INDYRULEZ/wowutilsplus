@@ -1,6 +1,6 @@
 -- Automatisch erzeugt — NICHT von Hand editieren.
 -- Quelle: Weboberfläche (Loot-Council-Prioritäten)
--- Stand: 29.12.2026 12:39
+-- Stand: 30.12.2026 17:36
 --
 -- Schluessel = normalisierter Name (Kleinschreibung, ohne Akzente), damit
 -- 'Dranash' aus der Liste auch den Char 'dránash' trifft.
@@ -45,4 +45,4 @@ ns.PRIO = {
 
 ns.PRIO_ANZAHL = 33
 
-ns.PRIO_STAND = "29.12.2026 12:39"
+ns.PRIO_STAND = "30.12.2026 17:36"

@@ -111,6 +111,31 @@ ZEIT = ZEIT + 61
 ns.InspectAnfordern("raid2")
 pruefe("wieder angemeldet", 1, #ns.Inspect.liste)
 
+
+print("10) Ergebnis wird beim INSPECT_READY festgehalten (Jonas 30.12.2026)")
+-- 🔴 Im Spiel sind die Inspektionsdaten kurz nach dem Untersuchen wieder weg (beim Mitspieler
+-- gesehen: 5/5 sichtbar, nach ~30 s "---"). Deshalb muss der Stand beim Ereignis gesichert sein.
+C_Item = { GetItemInfoInstant = function() return 11111 end }
+ns.IstTierTeil = function() return true end
+GetInventoryItemLink = function(unit, slot) return "|cffa335ee|Hitem:11111::::::::90:1467:::::::|h[Tier Teil " .. tostring(slot) .. "]|h|r" end
+ns.Inspect.laeuft = { unit = "raid1", guid = "G-1", seit = ZEIT, versuche = 1 }
+ns.Inspect.drin.raid1 = true
+eventfeuer("G-1")
+pruefe("Ergebnis gespeichert", true, ns.Inspect.ergebnis["G-1"] ~= nil and ns.Inspect.ergebnis["G-1"].stand ~= nil)
+local gemerkt = ns.Inspect.ergebnis["G-1"] and ns.Inspect.ergebnis["G-1"].stand
+local anzahl = 0
+for _ in pairs(gemerkt or {}) do anzahl = anzahl + 1 end
+pruefe("5 Tier-Slots gemerkt", 5, anzahl)
+-- Jetzt liefert das Spiel nichts mehr (Daten verfallen) -> der Merker muss weiter tragen
+GetInventoryItemLink = function() return nil end
+local stand = ns.Angezogen("raid1")
+local anzahl2 = 0
+for _ in pairs(stand or {}) do anzahl2 = anzahl2 + 1 end
+pruefe("Angezogen liefert trotzdem 5 Slots", 5, anzahl2)
+pruefe("Zustand angezogen", "angezogen", stand and stand.kopf and stand.kopf.zustand)
+-- Ohne Merker und ohne Spieldaten bleibt es leer (nichts geraten)
+pruefe("fremder Spieler ohne Merker: nil", nil, ns.Angezogen("raid4"))
+
 print(string.rep("-", 58))
 if fehler == 0 then print("ALLE PRUEFUNGEN BESTANDEN") else print("FEHLER: " .. fehler) end
 os.exit(fehler == 0 and 0 or 1)

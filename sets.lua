@@ -260,11 +260,14 @@ function ns.UnitFuerName(name)
     return nil
 end
 
---- Angezogene Tier-Teile eines Kandidaten. nil = nichts gefunden (oder nicht pruefbar).
---- 🔴 Funktioniert nur fuer Leute in der Gruppe/im Raid — ausserhalb steht nichts da,
---- statt etwas Falsches.
-function ns.Angezogen(kandidat)
-    local unit = ns.UnitFuerName(kandidat)
+local INSPECT_MAX   = 3      -- Versuche je Person
+local INSPECT_LIMIT = 2.5    -- Sekunden auf die Antwort warten
+local INSPECT_RUHE  = 900    -- Sekunden, bis dieselbe Person erneut untersucht wird
+local INSPECT_PAUSE = 60     -- Pause nach endgueltigem Fehlschlag
+
+--- Liest die angezogenen Tier-Teile einer Einheit — JETZT (Spiel-API).
+--- nil = nichts gefunden (keine Tier-Teile oder Daten nicht da).
+local function liesAngezogen(unit)
     if not unit or not GetInventoryItemLink then return nil end
     local stand, gefunden = {}, false
     for _, s in ipairs(ns.SET_SLOTS) do
@@ -278,11 +281,37 @@ function ns.Angezogen(kandidat)
             end
         end
     end
+    return gefunden and stand or nil
+end
+
+--- Angezogene Tier-Teile eines Kandidaten. nil = nichts gefunden (oder nicht pruefbar).
+--- 🔴 Funktioniert nur fuer Leute in der Gruppe/im Raid — ausserhalb steht nichts da,
+--- statt etwas Falsches.
+function ns.Angezogen(kandidat)
+    local unit = ns.UnitFuerName(kandidat)
+    if not unit or not GetInventoryItemLink then return nil end
+    local guid = UnitGUID and UnitGUID(unit)
+    -- 🔴 Eigener Merker zuerst: das Spiel haelt die Inspektionsdaten nur kurze Zeit nach dem
+    -- Untersuchen vor (beim Mitspieler gesehen 30.12.2026: 5/5 sichtbar, nach ~30 s weg,
+    -- sobald der Takt den Naechsten untersuchte). Deshalb wird das Ergebnis beim
+    -- INSPECT_READY sofort festgehalten (unten) und hier zuerst gelesen.
+    local gemerkt = guid and ns.Inspect.ergebnis[guid]
+    if gemerkt and gemerkt.stand then
+        if (GetTime() - gemerkt.zeit) > INSPECT_RUHE and ns.InspectAnfordern then
+            ns.InspectAnfordern(unit)        -- nach 15 Min. im Hintergrund auffrischen
+        end
+        return gemerkt.stand
+    end
+    local stand = liesAngezogen(unit)
+    if stand then
+        if guid then ns.Inspect.ergebnis[guid] = { zeit = GetTime(), stand = stand } end
+        return stand
+    end
     -- 🔴 Ohne aktives Untersuchen liefert das Spiel für Mitspieler GAR NICHTS (gemessen 05.10.2026:
     -- 0 von 19 Slots). Fehlt hier alles, die Person zur Untersuchung anmelden — die Antwort kommt
     -- 1–2 s später und lässt die Zelle neu zeichnen.
-    if not gefunden and ns.InspectAnfordern then ns.InspectAnfordern(unit) end
-    return gefunden and stand or nil
+    if ns.InspectAnfordern then ns.InspectAnfordern(unit) end
+    return nil
 end
 
 -- ---------------------------------------------------------------------------
@@ -342,10 +371,6 @@ end
 -- 🔴 `INSPECT_READY` **vor** dem Aufruf registrieren, sonst ist die Antwort vorbei.
 -- ---------------------------------------------------------------------------
 
-local INSPECT_MAX   = 3      -- Versuche je Person
-local INSPECT_LIMIT = 2.5    -- Sekunden auf die Antwort warten
-local INSPECT_RUHE  = 900    -- Sekunden, bis dieselbe Person erneut untersucht wird
-local INSPECT_PAUSE = 60     -- Pause nach endgueltigem Fehlschlag
 
 ns.Inspect = {
     liste  = {},   -- wartende Einheiten, in der Reihenfolge des Auftretens
@@ -353,6 +378,7 @@ ns.Inspect = {
     laeuft = nil,  -- { unit, guid, seit, versuche }
     fertig = {},   -- guid -> Zeitpunkt der letzten Untersuchung
     pause  = {},   -- guid -> ab wann es wieder erlaubt ist
+    ergebnis = {}, -- guid -> { zeit = GetTime(), stand = { [slot] = … }|nil } (siehe liesAngezogen)
 }
 
 --- Fenster neu zeichnen lassen, damit die Zelle das eben Gelernte zeigt.
@@ -426,6 +452,9 @@ inspectRahmen:SetScript("OnEvent", function(_, _, guid)
     ns.Inspect.fertig[l.guid] = GetTime()
     ns.Inspect.drin[l.unit] = nil
     ns.Inspect.laeuft = nil
+    -- 🔴 Sofort festhalten: die Inspektionsdaten des Spiels sind kurz darauf wieder weg.
+    local okStand, stand = pcall(liesAngezogen, l.unit)
+    ns.Inspect.ergebnis[l.guid] = { zeit = GetTime(), stand = okStand and stand or nil }
     fensterNeuZeichnen()
 end)
 
