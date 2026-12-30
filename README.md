@@ -50,6 +50,9 @@ Original-Addon unangetastet.
   Wochen) mit dem Boss **und der Schwierigkeit in Kurzform (NHC/HC/M)**; ganz oben steht die
   Kurzfassung (z. B. „10 HC, 9 MYTH"). Die Priorität hat keinen Tooltip. **NHC-Items sind in
   dieser Spalte ganz raus** (Zählung, Liste und Abzug) — nur hier, andere Spalten nicht.
+  **Gemeinsame Grundlage:** Die Loot-Historie kommt aus `historie.lua` (Jonas' kompletter Stand,
+  mitgeliefert) — damit sehen alle dieselben Zahlen. Dazu kommt lokal, was der eigene
+  RCLootCouncil-Client **seit diesem Stand** Neues mitbekommen hat (heutige Vergaben).
   Der Tooltip der Crests-Spalte nennt die Stufen **Hero und Mythic**. RCL protokolliert eine
   Vergabe gelegentlich **doppelt** (gleicher Itemlink, gleicher Tag, andere Eintrags-ID) — ein
   Itemlink pro Tag zählt deshalb nur **einmal**
@@ -218,7 +221,8 @@ bekommt Updates automatisch.
 | `prioliste.lua` | Prioritätsliste je Charakter (1–10, nur Anzeige) |
 | `gewichte.lua` | Rollen-, Wunschlisten- und Leistungsfaktoren |
 | `loot.lua` | Rechenkurven für „Items seit Reset" und „Crests" |
-| `daten.lua` | Datenquellen: RCLootCouncil-Loot-Historie und WowUtils-Währungen |
+| `daten.lua` | Datenquellen: Loot-Historie (mitgeliefert + lokal) und WowUtils-Währungen |
+| `historie.lua` | Loot-Historie als fester Stand (erzeugt mit `tools/historie_erzeugen.lua`, nicht von Hand) |
 | `wowutilsplus.toc` | Addon-Manifest |
 
 Die Prioritätsliste ordnet jedem Charakter eine Zahl von 1 bis 10 zu; sie wird im Fenster

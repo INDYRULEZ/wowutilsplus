@@ -100,31 +100,79 @@ local function stufeKurz(diffId, instanz)
     return nil
 end
 
-local function itemsStandRoh(kandidat)
+--- Die Eintraege der Loot-Historie fuer einen Kandidaten: zuerst die MITGELIEFERTE Tabelle
+--- (historie.lua, Jonas' kompletter Stand — damit alle dieselben Zahlen sehen), danach was die
+--- lokale RCL-Historie seit diesem Stand Neues hat (heutige Vergaben).
+--- 🔴 Die lokale RCL-Historie ist pro Rechner: jeder sieht nur, was sein Client miterlebt hat.
+--- @return table? { { date, time, name, boss, stufe, itemID, schluessel } }
+local function eintraege(kandidat)
+    if not kandidat then return nil end
+    local aus, gesehen = {}, {}
+    local pakete = ns.LootHistorie and ns.LootHistorie[kandidat]
+    if not pakete and ns.LootHistorie and ns.Normalisiere then
+        local gesucht = ns.Normalisiere(kandidat)
+        for name, p in pairs(ns.LootHistorie) do
+            if ns.Normalisiere(name) == gesucht then pakete = p; break end
+        end
+    end
+    if pakete then
+        for _, z in ipairs(pakete) do
+            local tag, zeit, iid, name, boss, diff = z:match("^(.-)\1(.-)\1(.-)\1(.-)\1(.-)\1(.*)$")
+            if tag then
+                local schluessel = tag .. "|" .. iid
+                if not gesehen[schluessel] then
+                    gesehen[schluessel] = true
+                    aus[#aus + 1] = {
+                        date = tag, time = zeit, name = name,
+                        boss = (boss ~= "" and boss) or nil,
+                        stufe = stufeKurz(diff, nil), itemID = iid, schluessel = schluessel,
+                    }
+                end
+            end
+        end
+    end
     local liste = historie(kandidat)
+    if liste then
+        local stand = ns.LootStand
+        for _, e in ipairs(liste) do
+            if e.lootWon then
+                local link = tostring(e.lootWon)
+                local tag = tostring(e.date or "")
+                local zeit = tostring(e.time or "")
+                local iid = link:match("item:(%d+)") or link
+                local schluessel = tag .. "|" .. iid
+                -- Steht der Spieler in der gelieferten Tabelle, zaehlt lokal nur Neues seit dem
+                -- Stand; sonst (unbekannter Spieler) alles, was der eigene Client hat.
+                local nehmen = (not pakete) or (stand == nil) or ((tag .. " " .. zeit) > stand)
+                if nehmen and link ~= "" and tag ~= "" and not gesehen[schluessel] then
+                    gesehen[schluessel] = true
+                    aus[#aus + 1] = {
+                        date = tag, time = zeit,
+                        name = link:match("%[(.-)%]") or "?",
+                        boss = e.boss,
+                        stufe = stufeKurz(e.difficultyID, e.instance),
+                        itemID = iid, schluessel = schluessel, link = link,
+                    }
+                end
+            end
+        end
+    end
+    return (#aus > 0) and aus or nil
+end
+
+local function itemsStandRoh(kandidat)
+    local liste = eintraege(kandidat)
     if not liste then return nil end
     local grenze = seitReset()
     local gesamt, anzahl, links = 0, 0, {}
-    local gesehen, gesehenReset = {}, {}
     for _, e in ipairs(liste) do
         -- 🔴 NHC fliegt raus (Jonas, 29.12.2026): zaehlt nicht, erscheint nicht — nur in dieser Spalte.
-        if stufeKurz(e.difficultyID, e.instance) ~= "NHC" then
-            local tag = tostring(e.date or "")
-            local link = tostring(e.lootWon or "")
-            -- Schluessel je Itemlink und Tag: ein leerer Link/Datum zaehlt normal (nichts wird
-            -- zusammengefasst, was nicht sicher dieselbe Vergabe ist).
-            local schluessel = (tag ~= "" and link ~= "") and (tag .. "|" .. link) or nil
-            if not schluessel then
-                gesamt = gesamt + 1
-            elseif not gesehen[schluessel] then
-                gesehen[schluessel] = true
-                gesamt = gesamt + 1
-            end
-            local wann = tag .. " " .. tostring(e.time or "")
-            if wann >= grenze and (not schluessel or not gesehenReset[schluessel]) then
-                if schluessel then gesehenReset[schluessel] = true end
+        if e.stufe ~= "NHC" then
+            gesamt = gesamt + 1
+            local wann = e.date .. " " .. e.time
+            if wann >= grenze then
                 anzahl = anzahl + 1
-                if e.lootWon then links[#links + 1] = e.lootWon end
+                if e.link then links[#links + 1] = e.link end
             end
         end
     end
@@ -144,47 +192,42 @@ end
 --- @return table? { { name = "Diese Woche"|"Letzte Woche"|"Woche vom 24.12.", items =
 ---                    { { name = "Itemname", boss = "Ula'tek"|nil, datum = "YYYY/MM/DD" } } } }
 function ns.ItemsWochen(kandidat)
-    local liste = historie(kandidat)
+    local liste = eintraege(kandidat)
     if not liste then return nil end
     local anfang = wochenAnfang()
     local jetzt = time()
-    local gesehen, wochen = {}, {}
+    local wochen = {}
     for _, e in ipairs(liste) do
-        if e.lootWon and stufeKurz(e.difficultyID, e.instance) ~= "NHC" then
-            local tag = tostring(e.date or "")
-            local link = tostring(e.lootWon)
-            local schluessel = (tag ~= "" and link ~= "") and (tag .. "|" .. link) or nil
-            if not schluessel or not gesehen[schluessel] then
-                if schluessel then gesehen[schluessel] = true end
-                local nr = 0
-                if anfang then
-                    local wann = tag .. " " .. tostring(e.time or "")
-                    while nr < 52 and wann < date("%Y/%m/%d %H:%M:%S", anfang - nr * 604800) do
-                        nr = nr + 1
-                    end
+        if e.stufe ~= "NHC" then
+            local tag = e.date
+            local nr = 0
+            if anfang then
+                local wann = tag .. " " .. e.time
+                while nr < 52 and wann < date("%Y/%m/%d %H:%M:%S", anfang - nr * 604800) do
+                    nr = nr + 1
                 end
-                local w = wochen[nr]
-                if not w then
-                    local name
-                    if nr == 0 then
-                        name = anfang and "Diese Woche" or "Diese Woche / frueher"
-                    elseif nr == 1 then
-                        name = "Letzte Woche"
-                    else
-                        name = "Woche vom " .. date("%d.%m.", (anfang or jetzt) - nr * 604800)
-                    end
-                    w = { name = name, items = {} }
-                    wochen[nr] = w
-                end
-                local boss = e.boss
-                if boss == "" or boss == "Unknown" then boss = nil end
-                w.items[#w.items + 1] = {
-                    name = link:match("%[(.-)%]") or "?",
-                    boss = boss,
-                    stufe = stufeKurz(e.difficultyID, e.instance),
-                    datum = tag,
-                }
             end
+            local w = wochen[nr]
+            if not w then
+                local name
+                if nr == 0 then
+                    name = anfang and "Diese Woche" or "Diese Woche / frueher"
+                elseif nr == 1 then
+                    name = "Letzte Woche"
+                else
+                    name = "Woche vom " .. date("%d.%m.", (anfang or jetzt) - nr * 604800)
+                end
+                w = { name = name, items = {} }
+                wochen[nr] = w
+            end
+            local boss = e.boss
+            if boss == "" or boss == "Unknown" then boss = nil end
+            w.items[#w.items + 1] = {
+                name = e.name,
+                boss = boss,
+                stufe = e.stufe,
+                datum = tag,
+            }
         end
     end
     local aus = {}

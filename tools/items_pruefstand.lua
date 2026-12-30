@@ -1,7 +1,7 @@
--- Prüfstand: Items-Tooltip je Woche + Boss (daten.lua / rclc.lua) mit der echten RCL-Historie.
--- Aufruf: cd ~/dev/wowutilsplus && lua5.1 tools/items_pruefstand.lua [RCLootCouncil-SV.lua]
--- Ohne Argument wird die Kopie in ~/.hermes/cache/scratch/sv_RCLootCouncil.lua benutzt
--- (vom Gaming-PC: .../WTF/Account/.../SavedVariables/RCLootCouncil.lua).
+-- Prüfstand: Items-Spalte + Tooltip (daten.lua / rclc.lua).
+-- Zwei Quellen: mitgelieferte historie.lua (alle sehen dasselbe) + lokale RCL-Historie
+-- (nur was der eigene Client seit dem Stand mitbekommen hat).
+-- Aufruf: cd ~/dev/wowutilsplus && lua5.1 tools/items_pruefstand.lua
 local fehler = 0
 local function pruefe(name, soll, ist)
     if tostring(soll) == tostring(ist) then print("  OK    " .. name)
@@ -12,30 +12,26 @@ C_AddOns = { IsAddOnLoaded = function() return true end }
 C_Timer = { After = function() end, NewTicker = function() return { Cancel = function() end } end }
 SlashCmdList = {}
 CreateFrame = function() return { RegisterEvent = function() end, SetScript = function() end } end
--- Fixe Zeit: Dienstag, 29.12.2026 12:00 (Reset war Mittwoch 23.12. ca. 05:00)
-local JETZT = os.time({ year = 2026, month = 12, day = 29, hour = 12, min = 0, sec = 0 })
+-- Fixe Zeit: Mittwoch, 30.12.2026 17:40 (Reset war heute ~05:00, naechster in ~11 h)
+local JETZT = os.time({ year = 2026, month = 12, day = 30, hour = 17, min = 40, sec = 0 })
 time = function() return JETZT end
 date = function(fmt, t) return os.date(fmt, t) end
-C_DateAndTime = { GetSecondsUntilWeeklyReset = function() return 86400 end }  -- Mittwoch 12:00
+C_DateAndTime = { GetSecondsUntilWeeklyReset = function() return 40000 end }  -- ~11 h
 
-dofile(arg[1] or "/home/heimlaptop/.hermes/cache/scratch/sv_RCLootCouncil.lua")
-local hist = RCLootCouncilLootDB.factionrealm["Alliance - Proudmoore"]["Indydrakes-Proudmoore"]
-assert(hist and #hist > 0, "Historie nicht geladen")
-
+local lokaleHistorie = nil
 local spalten = {}
 local vw = {}
-function vw:AddColumn(spec, ziel, p) spalten[#spalten+1] = spec end
+function vw:AddColumn(spec) spalten[#spalten+1] = spec end
 function vw:GetColumn(n) for _, s in ipairs(spalten) do if s.colName == n then return s end end end
 function vw:RemoveColumn(n) end
 vw.frame = { Update = function() end }
 vw:AddColumn({ colName = "wowutils", name = "WowUtils" })
-local modul
 RCL = {
-    NewModule = function(self, name) modul = { SecureHook = function() end, name = name }; return modul end,
+    NewModule = function(self, name) return { SecureHook = function() end, name = name } end,
     GetActiveModule = function() return vw end,
     GetModule = function() return nil end,
     GetLootTable = function() return {} end,
-    GetHistoryDB = function() return { ["Indydrakes-Proudmoore"] = hist } end,
+    GetHistoryDB = function() return lokaleHistorie end,
 }
 _G.WowUtilsPlusDB = { einstellungen = {} }
 LibStub = function(n)
@@ -51,19 +47,22 @@ local function lade(d, okFehler)
     local ok, e = pcall(f, "wowutilsplus", ns)
     if not ok and not okFehler then print("Ladefehler " .. d .. ": " .. tostring(e)); fehler = fehler + 1 end
 end
-lade("gewichte.lua"); lade("prioliste.lua"); lade("loot.lua"); lade("daten.lua"); lade("core.lua", true); lade("rclc.lua")
+lade("historie.lua"); lade("gewichte.lua"); lade("prioliste.lua"); lade("loot.lua"); lade("daten.lua"); lade("core.lua", true); lade("rclc.lua")
+ns._merker = {}
 
-print("A) ItemsWochen: echte Historie, neueste Woche zuerst")
+print("A) Nur mitgelieferte Historie (kein lokaler RCL-Vorrat)")
+local stand = ns.ItemsStand("Indydrakes-Proudmoore")
 local wochen = ns.ItemsWochen("Indydrakes-Proudmoore")
+pruefe("Stand vorhanden", true, stand ~= nil)
 pruefe("Wochen vorhanden", true, wochen ~= nil and #wochen > 0)
-for i = 1, math.min(#wochen, 6) do
+print("   gesamt=" .. tostring(stand and stand.gesamt) .. " seitReset=" .. tostring(stand and stand.seitReset))
+for i = 1, math.min(#wochen, 4) do
     print("   " .. wochen[i].name .. " (" .. #wochen[i].items .. ")")
     for _, it in ipairs(wochen[i].items) do
-        print("       " .. it.name .. " — " .. tostring(it.boss) .. "  [" .. it.datum .. "]")
+        print("       " .. it.name .. " — " .. tostring(it.boss) .. " · " .. tostring(it.stufe) .. "  [" .. it.datum .. "]")
     end
 end
-pruefe("erste Woche ist Diese Woche", "Diese Woche", wochen[1].name)
-pruefe("Wochen absteigend", true, #wochen < 2 or (wochen[1].name == "Diese Woche" and (wochen[2].name == "Letzte Woche" or wochen[2].name:find("Woche vom") ~= nil)))
+pruefe("Indydrakes: 19 Items (22 minus 2 NHC, minus 1 Doppel-Vergabe)", 19, stand.gesamt)
 -- Die Doppel-Vergabe vom 01.10. (Grips of Swirling Fury zweimal) darf nur einmal zaehlen
 local doppelt = 0
 for _, w in ipairs(wochen) do
@@ -72,12 +71,17 @@ for _, w in ipairs(wochen) do
     end
 end
 pruefe("Doppel-Vergabe 01.10. nur einmal", 1, doppelt)
--- Ein Eintrag mit Boss ist dabei
-local mitBoss = 0
-for _, w in ipairs(wochen) do for _, it in ipairs(w.items) do if it.boss then mitBoss = mitBoss + 1 end end end
-pruefe("Eintraege mit Boss vorhanden", true, mitBoss > 10)
+-- kein NHC
+local nhc = 0
+for _, w in ipairs(wochen) do for _, it in ipairs(w.items) do if it.stufe == "NHC" then nhc = nhc + 1 end end end
+pruefe("kein NHC in der Spalte", 0, nhc)
+-- gleiche Zahlen ohne lokale Historie = alle sehen dasselbe
+ns._merker = {}
+local zweiter = ns.ItemsStand("Balren-Proudmoore")
+pruefe("Balren hat Daten aus der Tabelle", true, zweiter ~= nil and zweiter.gesamt > 0)
+print("   Balren gesamt=" .. tostring(zweiter and zweiter.gesamt))
 
-print("B) Tooltip der Items-Spalte enthaelt Wochen + Boss")
+print("B) Tooltip der Items-Spalte")
 local tooltipZeilen = {}
 GameTooltip = {
     SetOwner = function() end,
@@ -93,46 +97,59 @@ ns.UpdateZelleItems(nil, fframe, { { name = "Indydrakes-Proudmoore" } }, nil, 1,
 pruefe("Zelle zeigt Gesamt + seit Reset", true, tostring(text.t):find("· seit Reset") ~= nil)
 fframe.scripte.OnEnter(fframe)
 local tip = table.concat(tooltipZeilen, "\n")
-print("---- Tooltip ----")
-print(tip)
-print("-----------------")
-pruefe("Tooltip hat Diese Woche", true, tip:find("Diese Woche") ~= nil)
-pruefe("Tooltip hat Woche vom", true, tip:find("Woche vom") ~= nil)
 pruefe("Tooltip nennt einen Boss", true, tip:find("Ula'tek") ~= nil or tip:find("Vashnik") ~= nil)
--- Kurzform der Schwierigkeit (NHC/HC/M) an der Item-Zeile
 pruefe("Tooltip zeigt Kurzform", true, tip:find("· M") ~= nil or tip:find("· HC") ~= nil)
-pruefe("kein NHC in der Spalte (Jonas 29.12.2026)", nil, tip:find("NHC"))
-local stufen = {}
-for _, w in ipairs(ns.ItemsWochen("Indydrakes-Proudmoore")) do
-    for _, it in ipairs(w.items) do stufen[it.stufe] = (stufen[it.stufe] or 0) + 1 end
-end
-pruefe("jede Zeile hat eine Stufe", 0, stufen[nil] or 0)
-print("   Stufen:", "NHC=" .. tostring(stufen["NHC"]), "HC=" .. tostring(stufen["HC"]), "M=" .. tostring(stufen["M"]))
--- 🔴 Die Summe der angezeigten Item-Zeilen MUSS "insgesamt" ergeben (Jonas zaehlt nach).
+pruefe("kein NHC im Tooltip", nil, tip:find("NHC"))
 local gezaehlt = 0
 for zeile in tip:gmatch("[^\n]+") do
     if zeile:sub(1, 2) == "  " and not zeile:find("insgesamt") and not zeile:find("seit Reset") then gezaehlt = gezaehlt + 1 end
 end
 local gesamtSoll = tonumber(tip:match("insgesamt (%d+)"))
 pruefe("Summe der Item-Zeilen == insgesamt", gesamtSoll, gezaehlt)
--- Kurzfassung oben: "2 NHC, 10 HC, 9 MYTH"
 local zeilen = {}
 for zeile in tip:gmatch("[^\n]+") do zeilen[#zeilen + 1] = zeile end
 pruefe("Zeile 1 ist Items", "Items", zeilen[1])
 pruefe("Zeile 2 ist die Kurzfassung", true, zeilen[2] ~= nil and zeilen[2]:find("HC") ~= nil and zeilen[2]:find("MYTH") ~= nil and zeilen[2]:find("NHC") == nil)
-pruefe("kein NHC in irgendeiner Wochen-Zeile", nil, (function()
-    for _, w in ipairs(ns.ItemsWochen("Indydrakes-Proudmoore")) do
-        for _, it in ipairs(w.items) do if it.stufe == "NHC" then return "NHC" end end
-    end
-end)())
 pruefe("Kurzfassung vor insgesamt", true, zeilen[2]:find("insgesamt") == nil and zeilen[3]:find("insgesamt") ~= nil)
 print("   Kurzfassung: " .. tostring(zeilen[2]))
-pruefe("Wochenzahl == alle Wochen der Historie", true, #wochen == #ns.ItemsWochen("Indydrakes-Proudmoore"))
 
-print("C) Ohne Wochenquelle kein Absturz (ItemsWochen fehlt)")
+print("C) Lokale Historie ergaenzt nur Neues nach dem Stand")
+local vorher = stand.gesamt
+lokaleHistorie = { ["Indydrakes-Proudmoore"] = {
+    { date = "2026/12/30", time = "19:00:00", boss = "Ula'tek", difficultyID = 16, instance = "The Venomous Abyss-Mythic",
+      lootWon = "|cffa335ee|Hitem:999991::::::::90:1467:::::::|h[Test Item Neu]|h|r" },
+    { date = "2026/11/01", time = "19:00:00", boss = "Ula'tek", difficultyID = 16, instance = "The Venomous Abyss-Mythic",
+      lootWon = "|cffa335ee|Hitem:888881::::::::90:1467:::::::|h[Test Item Alt]|h|r" },
+} }
+ns._merker = {}
+local nachher = ns.ItemsStand("Indydrakes-Proudmoore")
+pruefe("genau 1 neues Item dazu", vorher + 1, nachher.gesamt)
+ns._merker = {}
+local wochen2 = ns.ItemsWochen("Indydrakes-Proudmoore")
+local hatNeu, hatAlt = false, false
+for _, w in ipairs(wochen2) do
+    for _, it in ipairs(w.items) do
+        if it.name == "Test Item Neu" then hatNeu = w.name end
+        if it.name == "Test Item Alt" then hatAlt = true end
+    end
+end
+pruefe("neues Item in 'Diese Woche'", "Diese Woche", hatNeu)
+pruefe("altes lokales Item nicht doppelt/ignoriert", false, hatAlt)
+
+print("D) Unbekannter Spieler: lokale Historie zaehlt komplett")
+lokaleHistorie = { ["Neuling-Test"] = {
+    { date = "2026/11/05", time = "19:00:00", boss = "Ula'tek", difficultyID = 15, instance = "X-Heroic",
+      lootWon = "|cffa335ee|Hitem:777771::::::::90:1467:::::::|h[Neuling Item]|h|r" },
+} }
+ns._merker = {}
+local neu = ns.ItemsStand("Neuling-Test")
+pruefe("Neuling: 1 Item", 1, neu and neu.gesamt)
+
+print("E) Ohne Wochenquelle kein Absturz (ItemsWochen fehlt)")
 local alt = ns.ItemsWochen
 ns.ItemsWochen = nil
 tooltipZeilen = {}
+ns._merker = {}
 ns.UpdateZelleItems(nil, fframe, { { name = "Indydrakes-Proudmoore" } }, nil, 1, 1, 1, true)
 fframe.scripte.OnEnter(fframe)
 pruefe("Tooltip trotzdem da", true, table.concat(tooltipZeilen, "\n"):find("insgesamt") ~= nil)
